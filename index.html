@@ -3,2043 +3,600 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ea580c" />
+  <meta name="theme-color" content="#EA580C" />
+  <title>Dapur Kakoce v4 - Kasir & Dapur</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>dapur kakoce — Pemesanan & Kasir</title>
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --bg-warm: #fffaf5;
-      --surface: #ffffff;
-      --surface-soft: #fff7ed;
-      --surface-alt: #fef3c7;
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
-      --border: #fed7aa;
-      --border-soft: #f3e8dc;
-      --primary: #ea580c;
-      --primary-hover: #c2410c;
-      --primary-soft: #ffedd5;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --warning: #b45309;
-      --warning-soft: #fef3c7;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --info: #0369a1;
-      --info-soft: #e0f2fe;
-      --shadow-sm: 0 2px 8px rgba(124, 45, 18, 0.06);
-      --shadow-md: 0 8px 24px rgba(124, 45, 18, 0.10);
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
+      --primary: #EA580C;
+      --primary-dark: #C2410C;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #16A34A;
+      --warning: #D97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; overflow-x: hidden; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(234,88,12,0.25);
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    header small { font-size: 0.75rem; opacity: 0.9; display: block; }
+    .sync-badge {
+      background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 600;
+    }
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); background: #fff;
+      border-bottom: 1px solid var(--border); position: sticky; top: 58px; z-index: 35;
+    }
+    .nav-tab {
+      padding: 12px 6px; text-align: center; font-weight: 600; font-size: 0.85rem;
+      color: var(--muted); border: none; background: none; border-bottom: 3px solid transparent; cursor: pointer;
+    }
+    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: #FFF7ED; }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Order Type & Table */
+    .order-meta {
+      background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .type-btn {
+      padding: 9px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .type-btn.active { background: #FFF7ED; border-color: var(--primary); color: var(--primary); }
+    .input-field {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 0.88rem; margin-top: 4px;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    /* Category filter */
+    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border);
+      background: #fff; font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-warm);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.45;
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    .app-shell {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 12px 14px 104px;
-    }
-
-    /* Header */
-    .topbar {
-      background: linear-gradient(135deg, #fff7ed 0%, #ffffff 65%, #ffedd5 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-    }
-
-    .topbar-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .brand-badge {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 800;
-      flex-shrink: 0;
-      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.25);
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      color: #7c2d12;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .room-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: #9a3412;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .role-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-      background: var(--surface-soft);
-      padding: 5px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .role-btn {
-      border: 0;
-      background: transparent;
-      color: #7c2d12;
-      font-weight: 700;
-      font-size: 13.5px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .role-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
-    }
-
-    .utility-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .status-chip.warn {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-main);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.14s ease;
-    }
-
-    .btn:hover {
-      background: var(--surface-soft);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-soft {
-      background: var(--primary-soft);
-      border-color: #fdba74;
-      color: #9a3412;
-    }
-
-    .btn-success {
-      background: var(--success);
-      border-color: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-danger-soft {
-      background: var(--danger-soft);
-      border-color: #fecaca;
-      color: var(--danger);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    /* Card */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      margin: 0 0 10px;
-      font-size: 16px;
-      font-weight: 800;
-      color: #7c2d12;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 640px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #4b5563;
-    }
-
-    .input, .select, .textarea {
-      width: 100%;
-      border: 1.5px solid #e5e7eb;
-      background: #fffdfb;
-      color: var(--text-main);
-      border-radius: var(--radius-sm);
-      padding: 9px 11px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-    }
-
-    /* Category Tabs */
-    .cat-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin: 10px 0 12px;
-      scrollbar-width: none;
-    }
-
-    .cat-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-tab {
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
-      color: #7c2d12;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .cat-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    /* Menu List */
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 680px) {
-      .menu-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    /* Menu Grid */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 540px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
     .menu-card {
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
-
-    .menu-card.selected {
-      border-color: var(--primary);
-      background: #fffcf8;
-      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.10);
+    .menu-cat { font-size: 0.68rem; text-transform: uppercase; color: var(--primary); font-weight: 700; }
+    .menu-name { font-size: 0.92rem; font-weight: 700; margin: 4px 0; line-height: 1.25; }
+    .menu-price { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+    .qty-control { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .btn-qty {
+      width: 30px; height: 30px; border-radius: 8px; border: none; font-weight: 700;
+      font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
+    .btn-minus { background: #F1F5F9; color: var(--text); }
+    .btn-plus { background: var(--primary); color: #fff; }
+    .qty-val { font-weight: 700; font-size: 0.92rem; }
 
-    .menu-card.soldout {
-      opacity: 0.62;
-      background: #f9fafb;
+    /* Floating Cart Bar */
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); padding: 10px 16px; z-index: 45;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
     }
-
-    .menu-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+    .btn-checkout {
+      background: var(--primary); color: #fff; border: none; padding: 11px 18px;
+      border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
     }
+    .btn-checkout:disabled { background: #CBD5E1; cursor: not-allowed; }
 
-    .menu-name {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .menu-cat-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: #9a3412;
-      white-space: nowrap;
-    }
-
-    .menu-desc {
-      margin: 4px 0 0;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .menu-price {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .service-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .service-opt {
-      border: 1px solid #e5e7eb;
-      background: #f9fafb;
-      color: #374151;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .service-opt.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: #9a3412;
-    }
-
-    .note-box {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .quick-notes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .chip-note {
-      border: 1px dashed #fdba74;
-      background: #fffaf5;
-      color: #9a3412;
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .menu-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 4px;
-      border-top: 1px dashed #f3e8dc;
-    }
-
-    .stepper {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .step-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 0;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .step-btn.minus {
-      background: #ffedd5;
-      color: #9a3412;
-    }
-
-    .step-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .qty-val {
-      min-width: 24px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 14px;
-    }
-
-    /* Cart Summary */
-    .cart-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 9px 0;
-      border-bottom: 1px dashed #f3e8dc;
-    }
-
-    .cart-item:last-child {
-      border-bottom: 0;
-    }
-
-    /* Sticky Bottom Bar on Mobile */
-    .sticky-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 900;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1.5px solid var(--border);
-      padding: 10px 14px;
-      box-shadow: 0 -6px 20px rgba(124, 45, 18, 0.12);
-    }
-
-    .sticky-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    /* Cashier Stats & Orders */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .stat-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-    }
-
-    .stat-label {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .stat-num {
-      font-size: 17px;
-      font-weight: 800;
-      color: #7c2d12;
-      margin-top: 2px;
-    }
-
+    /* Kitchen Cards */
     .order-card {
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #ffffff;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 12px; border-left: 5px solid var(--warning);
     }
-
-    .order-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed #f3e8dc;
-      margin-bottom: 8px;
+    .order-card.done { border-left-color: var(--success); opacity: 0.85; }
+    .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+    .badge-dine { background: #DBEAFE; color: #1D4ED8; }
+    .badge-take { background: #FCE7F3; color: #BE185D; }
+    .order-items { list-style: none; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); padding: 8px 0; margin: 8px 0; }
+    .order-items li { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 3px 0; }
+    .order-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-sm {
+      flex: 1; padding: 8px; border-radius: 8px; border: none; font-weight: 600;
+      font-size: 0.82rem; cursor: pointer;
     }
+    .btn-done { background: var(--success); color: #fff; }
+    .btn-receipt { background: #F1F5F9; color: var(--text); }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-
-    .badge-baru { background: var(--warning-soft); color: var(--warning); }
-    .badge-proses { background: var(--info-soft); color: var(--info); }
-    .badge-selesai { background: var(--success-soft); color: var(--success); }
-    .badge-batal { background: var(--danger-soft); color: var(--danger); }
-
-    .order-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    /* Modals */
+    /* Modal Struk */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(15, 23, 42, 0.62);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
-
-    .modal-backdrop.open {
-      display: flex;
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 360px;
+      padding: 18px; max-height: 90vh; overflow-y: auto;
     }
-
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #ffffff;
-      color: #111827;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e5e7eb;
-      margin-bottom: 12px;
-    }
-
-    .modal-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: #7c2d12;
-    }
-
     .receipt-paper {
-      background: #fffef9;
-      border: 1px dashed #cbd5e1;
-      border-radius: 10px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #111827;
+      font-family: "Courier New", Courier, monospace; font-size: 0.82rem;
+      background: #FAFAFA; border: 1px dashed #94A3B8; padding: 14px; border-radius: 8px;
     }
+    .receipt-center { text-align: center; }
+    .receipt-line { border-top: 1px dashed #64748B; margin: 8px 0; }
+    .receipt-row { display: flex; justify-content: space-between; margin: 3px 0; }
 
-    .receipt-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+    /* Menu Manager */
+    .mgr-form { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .mgr-item {
+      background: #fff; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
     }
-
-    .receipt-hr {
-      border: 0;
-      border-top: 1px dashed #94a3b8;
-      margin: 8px 0;
-    }
-
-    .receipt-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100000;
-      background: #1f2937;
-      color: #ffffff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
+    .btn-del { background: #FEE2E2; color: #DC2626; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
 
     @media print {
-      body > *:not(#receipt-modal) {
-        display: none !important;
-      }
-      #receipt-modal {
-        display: block !important;
-        position: static !important;
-        background: none !important;
-        padding: 0 !important;
-      }
-      .modal-card {
-        max-width: 100% !important;
-        max-height: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-      }
-      .modal-head button,
-      .receipt-actions {
-        display: none !important;
-      }
-      .receipt-paper {
-        border: none !important;
-        padding: 0 !important;
-      }
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; border: none; background: #fff; }
     }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="topbar-head">
-        <div class="brand">
-          <div class="brand-badge">DK</div>
-          <div>
-            <h1 class="brand-title">dapur kakoce</h1>
-            <p class="brand-sub">Pesan langsung dari meja ke Kasir &amp; Koki</p>
-          </div>
-        </div>
-        <div class="room-pill" id="room-badge">Ruang: KAKOCE-01</div>
-      </div>
-
-      <div class="role-switch" role="tablist" aria-label="Pilih Peran">
-        <button type="button" class="role-btn active" id="btn-role-guest" data-role="guest">
-          Pelanggan / Pelayan
-        </button>
-        <button type="button" class="role-btn" id="btn-role-cashier" data-role="cashier">
-          Kasir &amp; Koki <span id="cashier-badge-count"></span>
-        </button>
-      </div>
-
-      <div class="utility-bar">
-        <div id="sync-status-chip" class="status-chip">Mode Lokal Aktif</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" id="btn-open-room">Atur Ruang / Sync</button>
-          <button type="button" class="btn btn-sm" id="btn-open-guide">Panduan</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- VIEW PELANGGAN / PELAYAN -->
-    <main id="view-guest">
-      <section class="card">
-        <h2 class="card-title">Identitas Meja &amp; Pemesan</h2>
-        <div class="grid-2">
-          <div class="field-group">
-            <label class="field-label" for="input-table">Nomor Meja (opsional jika Take Away)</label>
-            <input type="text" id="input-table" class="input" placeholder="Contoh: Meja 04 atau A2" />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="input-customer">Nama Pelanggan / Pelayan</label>
-            <input type="text" id="input-customer" class="input" placeholder="Contoh: Kak Rina / Pelayan Adi" />
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-title">
-          <span>Daftar Menu dapur kakoce</span>
-          <button type="button" class="btn btn-sm btn-soft" id="btn-restore-menu">Pulihkan Menu</button>
-        </div>
-
-        <input type="search" id="input-search-menu" class="input" placeholder="Cari menu di dapur kakoce (nasi goreng, es teh...)" />
-
-        <div class="cat-tabs" id="category-tabs"></div>
-
-        <div id="dapur-kakoce-menu-list" class="menu-grid"></div>
-      </section>
-
-      <section class="card" id="cart-section">
-        <div class="card-title">
-          <span>Ringkasan Pesanan</span>
-          <button type="button" class="btn btn-sm btn-danger-soft" id="btn-clear-cart">Kosongkan</button>
-        </div>
-        <div id="cart-items-list"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #f3e8dc;">
-          <div>
-            <div style="font-size:12px;color:var(--text-muted);" id="cart-count-label">0 porsi dipilih</div>
-            <div style="font-size:18px;font-weight:800;color:#7c2d12;" id="cart-total-label">Rp 0</div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btn-submit-order">Kirim Pesanan</button>
-        </div>
-      </section>
-
-      <section class="card" id="sent-orders-section">
-        <h2 class="card-title">Pesanan Terkirim di Ruang Ini</h2>
-        <div id="guest-orders-list"></div>
-      </section>
-    </main>
-
-    <!-- VIEW KASIR & KOKI -->
-    <section id="view-cashier" style="display:none;">
-      <div class="stats-grid" id="cashier-stats"></div>
-
-      <section class="card">
-        <div class="card-title">
-          <span>Antrean Pesanan Kasir &amp; Koki</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" id="btn-toggle-sound">Suara: ON</button>
-            <button type="button" class="btn btn-sm btn-danger-soft" id="btn-clear-finished">Hapus Selesai/Batal</button>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:12px;">
-          <div class="field-group">
-            <label class="field-label" for="filter-status">Filter Status</label>
-            <select id="filter-status" class="select">
-              <option value="all">Semua Status</option>
-              <option value="Baru">Baru</option>
-              <option value="Diproses">Diproses</option>
-              <option value="Selesai">Selesai</option>
-              <option value="Dibatalkan">Dibatalkan</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="filter-service">Filter Layanan Makanan</label>
-            <select id="filter-service" class="select">
-              <option value="all">Semua Layanan</option>
-              <option value="Dine In">Dine In</option>
-              <option value="Take Away">Take Away</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="cashier-orders-list"></div>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title">Tambah Menu Baru</h2>
-        <form id="form-add-menu" class="grid-2">
-          <div class="field-group">
-            <label class="field-label" for="new-menu-name">Nama Menu</label>
-            <input type="text" id="new-menu-name" class="input" placeholder="Contoh: Ayam Geprek Sambal Matah" required />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="new-menu-category">Kategori</label>
-            <select id="new-menu-category" class="select">
-              <option value="Makanan">Makanan</option>
-              <option value="Minuman">Minuman</option>
-              <option value="Camilan">Camilan</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="new-menu-price">Harga (Rp)</label>
-            <input type="number" id="new-menu-price" class="input" min="500" step="500" placeholder="18000" required />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="new-menu-desc">Keterangan Singkat</label>
-            <input type="text" id="new-menu-desc" class="input" placeholder="Pedas gurih, nasi hangat" />
-          </div>
-          <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;">
-            <button type="submit" class="btn btn-primary">Simpan Menu</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title">Kelola Stok &amp; Harga Menu</h2>
-        <div id="cashier-menu-manager"></div>
-      </section>
-    </section>
+<header>
+  <div>
+    <h1>Dapur Kakoce v4</h1>
+    <small>Sistem Kasir & Layar Koki</small>
   </div>
+  <span class="sync-badge" id="syncStatus">Sinkron Aktif</span>
+</header>
 
-  <!-- Sticky Bar Pelanggan -->
-  <div class="sticky-bar" id="sticky-order-bar">
-    <div class="sticky-inner">
-      <div>
-        <div style="font-size:11.5px;color:var(--text-muted);" id="sticky-count">0 item</div>
-        <div style="font-size:16px;font-weight:800;color:#7c2d12;" id="sticky-total">Rp 0</div>
-      </div>
-      <button type="button" class="btn btn-primary" id="sticky-submit-btn">Kirim Pesanan</button>
-    </div>
-  </div>
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('kasir', this)">Kasir</button>
+  <button class="nav-tab" onclick="switchTab('dapur', this)">Dapur (<span id="pendingCount">0</span>)</button>
+  <button class="nav-tab" onclick="switchTab('menu', this)">Kelola Menu</button>
+</nav>
 
-  <!-- MODAL STRUK -->
-  <div id="receipt-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
-      <div class="modal-head">
-        <h3 class="modal-title" id="receipt-modal-title">Struk Pesanan dapur kakoce</h3>
-        <button type="button" class="btn btn-sm" id="btn-close-receipt">Tutup</button>
-      </div>
-      <div id="receipt-body" class="receipt-paper"></div>
-      <div class="receipt-actions">
-        <button type="button" class="btn btn-primary" id="btn-print-receipt">Cetak Browser</button>
-        <button type="button" class="btn btn-success" id="btn-pdf-receipt">Simpan Jadi PDF</button>
-        <button type="button" class="btn btn-soft" id="btn-wa-receipt">Kirim ke WhatsApp</button>
-        <button type="button" class="btn" id="btn-copy-receipt">Salin Teks</button>
+<div class="container">
+  <!-- TAB 1: KASIR -->
+  <section id="tab-kasir" class="section active">
+    <div class="order-meta">
+      <button type="button" class="type-btn active" id="btnDineIn" onclick="setOrderType('Dine-In')">🍽️ Dine-In</button>
+      <button type="button" class="type-btn" id="btnTakeAway" onclick="setOrderType('Take-Away')">🥡 Take-Away</button>
+      <div style="grid-column: span 2;">
+        <input type="text" id="customerInfo" class="input-field" placeholder="Nama Pelanggan / Nomor Meja (cth: Meja 04)" />
       </div>
     </div>
-  </div>
 
-  <!-- MODAL RUANG & SYNC -->
-  <div id="room-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
-      <div class="modal-head">
-        <h3 class="modal-title" id="room-modal-title">Atur Ruang &amp; Sinkronisasi Lintas HP</h3>
-        <button type="button" class="btn btn-sm" id="btn-close-room">Tutup</button>
+    <div class="cat-bar" id="categoryBar"></div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <!-- TAB 2: DAPUR -->
+  <section id="tab-dapur" class="section">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="font-size:1rem;">Antrean Pesanan</h3>
+      <button class="btn-receipt" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.78rem;" onclick="clearCompletedOrders()">Hapus Selesai</button>
+    </div>
+    <div id="kitchenList"></div>
+  </section>
+
+  <!-- TAB 3: KELOLA MENU & SINKRONISASI -->
+  <section id="tab-menu" class="section">
+    <div class="mgr-form">
+      <h3 style="font-size:0.95rem; margin-bottom:8px;">Tambah Menu Baru</h3>
+      <input type="text" id="newMenuName" class="input-field" placeholder="Nama Menu (cth: Ayam Bakar Kakoce)" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+        <input type="number" id="newMenuPrice" class="input-field" placeholder="Harga (Rp)" />
+        <select id="newMenuCat" class="input-field">
+          <option value="Makanan">Makanan</option>
+          <option value="Minuman">Minuman</option>
+          <option value="Cemilan">Cemilan</option>
+        </select>
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div class="field-group">
-          <label class="field-label" for="input-room-code">Kode Ruang</label>
-          <input type="text" id="input-room-code" class="input" placeholder="KAKOCE-01" />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="input-firebase-url">Firebase Realtime Database URL (opsional)</label>
-          <input type="url" id="input-firebase-url" class="input" placeholder="https://nama-proyek-default-rtdb.firebaseio.com" />
-        </div>
-        <p style="margin:0;font-size:12px;color:var(--text-muted);">
-          Tanpa URL Firebase, aplikasi tetap berjalan lancar di satu perangkat lewat penyimpanan lokal &amp; tab/jendela terbuka. Jika mengisi URL Firebase RTDB, pesanan tersinkronisasi lintas HP.
-        </p>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-          <button type="button" class="btn btn-primary" id="btn-save-room">Simpan Pengaturan</button>
-        </div>
+      <button class="btn-checkout" style="width:100%; margin-top:10px;" onclick="addMenuItem()">+ Simpan ke Daftar Menu</button>
+    </div>
+
+    <div class="mgr-form">
+      <h3 style="font-size:0.95rem; margin-bottom:6px;">Sinkronisasi Lintas Perangkat</h3>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Salin kode data untuk memindahkan pesanan/menu ke HP Kasir atau Koki lain.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-sm btn-receipt" onclick="exportSyncData()">Salin Data Sync</button>
+        <button class="btn-sm btn-done" onclick="importSyncData()">Tempel Data Sync</button>
       </div>
     </div>
-  </div>
 
-  <!-- MODAL PANDUAN -->
-  <div id="guide-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
-      <div class="modal-head">
-        <h3 class="modal-title" id="guide-modal-title">Panduan Singkat dapur kakoce</h3>
-        <button type="button" class="btn btn-sm" id="btn-close-guide">Tutup</button>
+    <div id="menuManageList"></div>
+  </section>
+</div>
+
+<!-- FLOATING CART -->
+<div class="cart-bar" id="cartBar">
+  <div>
+    <div style="font-size:0.75rem; color:var(--muted);" id="cartCountText">0 item dipilih</div>
+    <div style="font-size:1.05rem; font-weight:800; color:var(--primary);" id="cartTotalText">Rp 0</div>
+  </div>
+  <button class="btn-checkout" id="btnSubmitOrder" disabled onclick="submitOrder()">Proses & Cetak Struk</button>
+</div>
+
+<!-- MODAL STRUK -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal-box">
+    <div class="receipt-paper" id="receiptPrintArea">
+      <div class="receipt-center">
+        <strong>DAPUR KAKOCE</strong><br/>
+        <span>Struk Pemesanan</span>
       </div>
-      <div style="font-size:13.5px;line-height:1.55;color:#374151;">
-        <p style="margin-top:0;"><strong>1. Mode Pelanggan / Pelayan:</strong> Pilih menu, atur porsi (- / +), tentukan <em>Dine In</em> atau <em>Take Away</em> pada makanan, tulis catatan di kartu menu bila perlu, lalu klik <strong>Kirim Pesanan</strong>.</p>
-        <p><strong>2. Mode Kasir &amp; Koki:</strong> Pantau pesanan masuk, ubah status (<em>Baru</em> &rarr; <em>Diproses</em> &rarr; <em>Selesai</em>), atur stok/harga menu, dan klik <strong>Struk</strong> untuk mencetak ke browser, menyimpan PDF, mengirim ke WhatsApp, atau menyalin teks struk.</p>
-        <p style="margin-bottom:0;"><strong>3. GitHub Pages:</strong> Unggah file <code>index.html</code> ini ke repositori GitHub lalu aktifkan GitHub Pages agar bisa diakses lewat tautan HTTPS di HP.</p>
+      <div class="receipt-line"></div>
+      <div id="receiptMeta"></div>
+      <div class="receipt-line"></div>
+      <div id="receiptItems"></div>
+      <div class="receipt-line"></div>
+      <div class="receipt-row" style="font-weight:bold; font-size:0.9rem;">
+        <span>TOTAL</span>
+        <span id="receiptTotal"></span>
+      </div>
+      <div class="receipt-line"></div>
+      <div class="receipt-center" style="font-size:0.75rem;">
+        Terima kasih atas pesanan Anda!
       </div>
     </div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn-sm btn-done" onclick="window.print()">Cetak Struk</button>
+      <button class="btn-sm btn-receipt" onclick="closeReceiptModal()">Tutup</button>
+    </div>
   </div>
+</div>
 
-  <script>
-    (function () {
-      const STORAGE_KEY = "dapur_kakoce_state_v1";
-      const DEFAULT_MENUS = [
-        { id: "mkn-1", name: "Nasi Goreng Kampung Spesial", category: "Makanan", price: 18000, desc: "Nasi goreng bumbu terasi, telur mata sapi, ayam suwir & acar", available: true },
-        { id: "mkn-2", name: "Soto Ayam Lamongan Koya", category: "Makanan", price: 16000, desc: "Kuah kuning gurih, suwiran ayam, soun, telur & taburan koya", available: true },
-        { id: "mkn-3", name: "Ayam Bakar Madu Kecap", category: "Makanan", price: 22000, desc: "Ayam bakar oles madu & kecap manis, lalapan dan sambal terasi", available: true },
-        { id: "mkn-4", name: "Mie Goreng Jawa Tek-Tek", category: "Makanan", price: 17000, desc: "Mie kuning tumis bawang putih, sawi, kol & suwiran ayam", available: true },
-        { id: "mnm-1", name: "Es Teh Manis Jumbo", category: "Minuman", price: 6000, desc: "Teh seduh harum gula asli, segar dingin", available: true },
-        { id: "mnm-2", name: "Es Jeruk Peras Segar", category: "Minuman", price: 8000, desc: "Jeruk peras segar dengan es batu", available: true },
-        { id: "mnm-3", name: "Kopi Susu Gula Aren", category: "Minuman", price: 13000, desc: "Kopi pilihan dipadu susu creamy dan gula aren", available: true },
-        { id: "cml-1", name: "Tahu Walik Krispi", category: "Camilan", price: 12000, desc: "Tahu walik renyah isi adonan gurih + sambal kecap", available: true },
-        { id: "cml-2", name: "Pisang Goreng Keju Coklat", category: "Camilan", price: 14000, desc: "Pisang manis digoreng renyah dengan keju parut & coklat", available: true }
-      ];
+<script>
+  // Default menu bawaan otomatis
+  const DEFAULT_MENU = [
+    { id: 'm1', name: 'Nasi Goreng Kakoce Spesial', price: 22000, category: 'Makanan' },
+    { id: 'm2', name: 'Ayam Geprek Sambal Korek', price: 18000, category: 'Makanan' },
+    { id: 'm3', name: 'Mie Goreng Jawa Komplit', price: 20000, category: 'Makanan' },
+    { id: 'm4', name: 'Soto Ayam Lamongan', price: 17000, category: 'Makanan' },
+    { id: 'm5', name: 'Es Teh Manis Jumbo', price: 5000, category: 'Minuman' },
+    { id: 'm6', name: 'Es Jeruk Peras Segar', price: 7000, category: 'Minuman' },
+    { id: 'm7', name: 'Kopi Susu Gula Aren', price: 12000, category: 'Minuman' },
+    { id: 'm8', name: 'Tahu Crispy Lada Garam', price: 12000, category: 'Cemilan' }
+  ];
 
-      function cloneDefaultMenus() {
-        return DEFAULT_MENUS.map((item) => Object.assign({}, item));
+  const STORAGE_MENU = 'dk_v4_menu';
+  const STORAGE_ORDERS = 'dk_v4_orders';
+  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dapur_kakoce_sync') : null;
+
+  let menuItems = [];
+  let orders = [];
+  let cart = {};
+  let orderType = 'Dine-In';
+  let activeCategory = 'Semua';
+
+  function loadData() {
+    try {
+      const savedMenu = JSON.parse(localStorage.getItem(STORAGE_MENU));
+      if (Array.isArray(savedMenu) && savedMenu.length > 0) {
+        menuItems = savedMenu;
+      } else {
+        menuItems = [...DEFAULT_MENU];
+        localStorage.setItem(STORAGE_MENU, JSON.stringify(menuItems));
       }
-
-      const appState = {
-        role: "guest",
-        roomCode: "KAKOCE-01",
-        firebaseUrl: "",
-        activeCategory: "Semua",
-        searchQuery: "",
-        tableName: "",
-        customerName: "",
-        soundEnabled: true,
-        menus: cloneDefaultMenus(),
-        cart: {},
-        orders: [],
-        activeReceiptOrder: null
-      };
-
-      const channel = ("BroadcastChannel" in window)
-        ? new BroadcastChannel("dapur_kakoce_channel")
-        : null;
-
-      let toastTimer = null;
-      let pollTimer = null;
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.remove("show");
-        }, 2300);
-      }
-
-      function formatRp(num) {
-        const val = Number(num || 0);
-        return "Rp " + val.toLocaleString("id-ID");
-      }
-
-      function normalizeRoomCode(raw) {
-        const clean = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-        return clean || "KAKOCE-01";
-      }
-
-      function normalizeFirebaseUrl(raw) {
-        return String(raw || "").trim().replace(/\/+$/, "");
-      }
-
-      function saveLocalState(broadcast = true) {
-        try {
-          const payload = {
-            role: appState.role,
-            roomCode: appState.roomCode,
-            firebaseUrl: appState.firebaseUrl,
-            activeCategory: appState.activeCategory,
-            tableName: appState.tableName,
-            customerName: appState.customerName,
-            soundEnabled: appState.soundEnabled,
-            menus: Array.isArray(appState.menus) && appState.menus.length ? appState.menus : cloneDefaultMenus(),
-            cart: appState.cart || {},
-            orders: Array.isArray(appState.orders) ? appState.orders : []
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-          if (broadcast && channel) {
-            channel.postMessage({ type: "STATE_UPDATED", roomCode: appState.roomCode, orders: payload.orders, menus: payload.menus });
-          }
-        } catch (err) {
-          console.warn("Gagal menyimpan state lokal:", err);
-        }
-      }
-
-      function loadLocalState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object") return;
-          if (parsed.role === "guest" || parsed.role === "cashier") appState.role = parsed.role;
-          if (parsed.roomCode) appState.roomCode = normalizeRoomCode(parsed.roomCode);
-          if (typeof parsed.firebaseUrl === "string") appState.firebaseUrl = normalizeFirebaseUrl(parsed.firebaseUrl);
-          if (parsed.activeCategory) appState.activeCategory = parsed.activeCategory;
-          if (typeof parsed.tableName === "string") appState.tableName = parsed.tableName;
-          if (typeof parsed.customerName === "string") appState.customerName = parsed.customerName;
-          if (typeof parsed.soundEnabled === "boolean") appState.soundEnabled = parsed.soundEnabled;
-          if (Array.isArray(parsed.menus) && parsed.menus.length > 0) {
-            appState.menus = parsed.menus;
-          } else {
-            appState.menus = cloneDefaultMenus();
-          }
-          if (parsed.cart && typeof parsed.cart === "object") {
-            appState.cart = parsed.cart;
-          }
-          if (Array.isArray(parsed.orders)) {
-            appState.orders = parsed.orders;
-          }
-        } catch (err) {
-          console.warn("Gagal memuat state lokal:", err);
-          appState.menus = cloneDefaultMenus();
-        }
-      }
-
-      async function syncRoomToFirebase() {
-        if (!appState.firebaseUrl) return;
-        const endpoint = `${appState.firebaseUrl}/dapur_kakoce/${encodeURIComponent(appState.roomCode)}.json`;
-        try {
-          await fetch(endpoint, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              updatedAt: Date.now(),
-              menus: appState.menus,
-              orders: appState.orders
-            })
-          });
-        } catch (err) {
-          console.warn("Sinkronisasi Firebase gagal:", err);
-        }
-      }
-
-      async function pollRoomFromFirebase() {
-        if (!appState.firebaseUrl) return;
-        const endpoint = `${appState.firebaseUrl}/dapur_kakoce/${encodeURIComponent(appState.roomCode)}.json`;
-        try {
-          const res = await fetch(endpoint, { cache: "no-store" });
-          if (!res.ok) return;
-          const data = await res.json();
-          if (!data || typeof data !== "object") return;
-          const prevCount = appState.orders.length;
-          if (Array.isArray(data.menus) && data.menus.length > 0) {
-            appState.menus = data.menus;
-          }
-          if (Array.isArray(data.orders)) {
-            appState.orders = data.orders;
-            if (appState.orders.length > prevCount && appState.role === "cashier") {
-              playOrderTone();
-              showToast("Pesanan baru masuk ke kasir!");
-            }
-          }
-          saveLocalState(false);
-          renderAll();
-        } catch (err) {
-          // Abaikan gangguan jaringan sesaat
-        }
-      }
-
-      function startFirebasePolling() {
-        clearInterval(pollTimer);
-        updateSyncChip();
-        if (!appState.firebaseUrl) return;
-        pollRoomFromFirebase();
-        pollTimer = setInterval(pollRoomFromFirebase, 4000);
-      }
-
-      function updateSyncChip() {
-        const chip = document.getElementById("sync-status-chip");
-        if (!chip) return;
-        if (appState.firebaseUrl) {
-          chip.textContent = "Sync Lintas HP Aktif";
-          chip.classList.remove("warn");
-        } else {
-          chip.textContent = "Mode Lokal Aktif";
-          chip.classList.add("warn");
-        }
-      }
-
-      function playOrderTone() {
-        if (!appState.soundEnabled) return;
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(740, ctx.currentTime);
-          osc.frequency.setValueAtTime(988, ctx.currentTime + 0.12);
-          gain.gain.setValueAtTime(0.12, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.36);
-        } catch (err) {
-          // Tidak memblokir jika audio belum diizinkan browser
-        }
-      }
-
-      function ensureCartEntry(menuId) {
-        if (!appState.cart[menuId]) {
-          const menu = appState.menus.find((m) => m.id === menuId);
-          appState.cart[menuId] = {
-            qty: 0,
-            serviceType: menu && menu.category === "Makanan" ? "Dine In" : "",
-            note: ""
-          };
-        }
-        return appState.cart[menuId];
-      }
-
-      function getCartSummary() {
-        let totalQty = 0;
-        let totalPrice = 0;
-        const entries = [];
-
-        appState.menus.forEach((menu) => {
-          const c = appState.cart[menu.id];
-          if (c && Number(c.qty || 0) > 0) {
-            const qty = Number(c.qty);
-            const subtotal = qty * Number(menu.price || 0);
-            totalQty += qty;
-            totalPrice += subtotal;
-            entries.push({
-              id: menu.id,
-              name: menu.name,
-              category: menu.category,
-              price: Number(menu.price || 0),
-              qty,
-              subtotal,
-              serviceType: menu.category === "Makanan" ? (c.serviceType || "Dine In") : "",
-              note: String(c.note || "").trim()
-            });
-          }
-        });
-
-        return { totalQty, totalPrice, entries };
-      }
-
-      function renderCategoryTabs() {
-        const container = document.getElementById("category-tabs");
-        if (!container) return;
-        const cats = ["Semua", "Makanan", "Minuman", "Camilan"];
-        container.innerHTML = cats.map((cat) => {
-          const active = appState.activeCategory === cat ? "active" : "";
-          return `<button type="button" class="cat-tab ${active}" data-category="${cat}">${cat}</button>`;
-        }).join("");
-      }
-
-      function renderMenuList() {
-        const container = document.getElementById("dapur-kakoce-menu-list");
-        if (!container) return;
-
-        if (!Array.isArray(appState.menus) || appState.menus.length === 0) {
-          appState.menus = cloneDefaultMenus();
-        }
-
-        const q = String(appState.searchQuery || "").trim().toLowerCase();
-        const filtered = appState.menus.filter((item) => {
-          const catMatch = appState.activeCategory === "Semua" || item.category === appState.activeCategory;
-          const qMatch = !q ||
-            String(item.name || "").toLowerCase().includes(q) ||
-            String(item.desc || "").toLowerCase().includes(q) ||
-            String(item.category || "").toLowerCase().includes(q);
-          return catMatch && qMatch;
-        });
-
-        if (filtered.length === 0) {
-          container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);">Menu tidak ditemukan. Coba kata kunci lain atau pilih kategori Semua.</div>`;
-          return;
-        }
-
-        const quickSuggestions = ["Pedas sedang", "Tidak pedas", "Banyak kuah", "Es dikit", "Pisah sambal"];
-
-        container.innerHTML = filtered.map((menu) => {
-          const entry = ensureCartEntry(menu.id);
-          const qty = Number(entry.qty || 0);
-          const isFood = menu.category === "Makanan";
-          const serviceType = isFood ? (entry.serviceType || "Dine In") : "";
-          const noteVal = String(entry.note || "");
-          const soldOut = menu.available === false;
-
-          return `
-            <article class="menu-card ${qty > 0 ? "selected" : ""} ${soldOut ? "soldout" : ""}">
-              <div>
-                <div class="menu-top">
-                  <div>
-                    <h3 class="menu-name">${escapeHtml(menu.name)}</h3>
-                    <p class="menu-desc">${escapeHtml(menu.desc || "")}</p>
-                  </div>
-                  <span class="menu-cat-tag">${escapeHtml(menu.category)}</span>
-                </div>
-                <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;">
-                  <span class="menu-price">${formatRp(menu.price)}</span>
-                  ${soldOut ? `<span class="badge badge-batal">Habis</span>` : `<span style="font-size:12px;color:var(--success);font-weight:700;">Tersedia</span>`}
-                </div>
-              </div>
-
-              ${isFood ? `
-                <div class="service-toggle">
-                  <button type="button" class="service-opt ${serviceType === "Dine In" ? "active" : ""}" data-service-id="${menu.id}" data-service="Dine In">Dine In</button>
-                  <button type="button" class="service-opt ${serviceType === "Take Away" ? "active" : ""}" data-service-id="${menu.id}" data-service="Take Away">Take Away</button>
-                </div>
-              ` : ""}
-
-              <div class="note-box">
-                <input type="text" class="input menu-note-input" data-note-id="${menu.id}" value="${escapeAttr(noteVal)}" placeholder="Catatan item ini (opsional)..." ${soldOut ? "disabled" : ""} />
-                <div class="quick-notes">
-                  ${quickSuggestions.map((s) => `<button type="button" class="chip-note" data-quick-note-id="${menu.id}" data-quick-note="${escapeAttr(s)}" ${soldOut ? "disabled" : ""}>+ ${escapeHtml(s)}</button>`).join("")}
-                </div>
-              </div>
-
-              <div class="menu-controls">
-                <span style="font-size:12px;color:var(--text-muted);">${qty > 0 ? `Subtotal: <strong>${formatRp(qty * menu.price)}</strong>` : "Belum dipilih"}</span>
-                <div class="stepper">
-                  <button type="button" class="step-btn minus" data-step-id="${menu.id}" data-delta="-1" ${soldOut || qty <= 0 ? "disabled" : ""}>-</button>
-                  <span class="qty-val">${qty}</span>
-                  <button type="button" class="step-btn" data-step-id="${menu.id}" data-delta="1" ${soldOut ? "disabled" : ""}>+</button>
-                </div>
-              </div>
-            </article>
-          `;
-        }).join("");
-      }
-
-      function renderCartAndSticky() {
-        const listEl = document.getElementById("cart-items-list");
-        const countLabel = document.getElementById("cart-count-label");
-        const totalLabel = document.getElementById("cart-total-label");
-        const stickyCount = document.getElementById("sticky-count");
-        const stickyTotal = document.getElementById("sticky-total");
-
-        const { totalQty, totalPrice, entries } = getCartSummary();
-
-        if (countLabel) countLabel.textContent = `${totalQty} porsi dipilih`;
-        if (totalLabel) totalLabel.textContent = formatRp(totalPrice);
-        if (stickyCount) stickyCount.textContent = `${totalQty} item dipilih`;
-        if (stickyTotal) stickyTotal.textContent = formatRp(totalPrice);
-
-        if (!listEl) return;
-        if (entries.length === 0) {
-          listEl.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;padding:8px 0;">Belum ada item dipilih. Tekan tombol <strong>+</strong> pada menu di atas.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = entries.map((item) => `
-          <div class="cart-item">
-            <div>
-              <div style="font-weight:800;font-size:14px;">${item.qty}x ${escapeHtml(item.name)}</div>
-              <div style="font-size:12px;color:var(--text-muted);">
-                ${item.serviceType ? `<span class="badge badge-baru" style="margin-right:4px;">${escapeHtml(item.serviceType)}</span>` : ""}
-                ${item.note ? `Catatan: ${escapeHtml(item.note)}` : ""}
-              </div>
-            </div>
-            <div style="text-align:right;font-weight:800;color:#7c2d12;">${formatRp(item.subtotal)}</div>
-          </div>
-        `).join("");
-      }
-
-      function renderGuestOrders() {
-        const el = document.getElementById("guest-orders-list");
-        if (!el) return;
-        const roomOrders = appState.orders.filter((o) => o.roomCode === appState.roomCode);
-        if (roomOrders.length === 0) {
-          el.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;">Belum ada pesanan terkirim di ruang ${escapeHtml(appState.roomCode)}.</div>`;
-          return;
-        }
-
-        el.innerHTML = roomOrders.map((order) => `
-          <div class="order-card">
-            <div class="order-head">
-              <div>
-                <strong>#${escapeHtml(order.code)}</strong> &bull; <span>${escapeHtml(order.table || "Tanpa Meja")}</span>
-                <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(order.customer || "Pelanggan")} &bull; ${escapeHtml(order.timeLabel || "")}</div>
-              </div>
-              <span class="badge ${statusBadgeClass(order.status)}">${escapeHtml(order.status)}</span>
-            </div>
-            <div style="font-size:13px;">
-              ${(order.items || []).map((it) => `<div>&bull; ${it.qty}x ${escapeHtml(it.name)}${it.serviceType ? ` (${escapeHtml(it.serviceType)})` : ""}${it.note ? ` — <em>${escapeHtml(it.note)}</em>` : ""}</div>`).join("")}
-            </div>
-            <div style="margin-top:8px;font-weight:800;color:#7c2d12;">Total: ${formatRp(order.total)}</div>
-          </div>
-        `).join("");
-      }
-
-      function statusBadgeClass(status) {
-        if (status === "Baru") return "badge-baru";
-        if (status === "Diproses") return "badge-proses";
-        if (status === "Selesai") return "badge-selesai";
-        return "badge-batal";
-      }
-
-      function renderCashierView() {
-        const statsEl = document.getElementById("cashier-stats");
-        const listEl = document.getElementById("cashier-orders-list");
-        const managerEl = document.getElementById("cashier-menu-manager");
-        const badgeEl = document.getElementById("cashier-badge-count");
-
-        const roomOrders = appState.orders.filter((o) => o.roomCode === appState.roomCode);
-        const activeCount = roomOrders.filter((o) => o.status === "Baru" || o.status === "Diproses").length;
-        const doneOrders = roomOrders.filter((o) => o.status === "Selesai");
-        const omzetDone = doneOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
-
-        if (badgeEl) {
-          badgeEl.textContent = activeCount > 0 ? `(${activeCount})` : "";
-        }
-
-        if (statsEl) {
-          statsEl.innerHTML = `
-            <div class="stat-box">
-              <div class="stat-label">Antrean Aktif</div>
-              <div class="stat-num">${activeCount}</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Total Pesanan</div>
-              <div class="stat-num">${roomOrders.length}</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Pesanan Selesai</div>
-              <div class="stat-num">${doneOrders.length}</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Omzet Selesai</div>
-              <div class="stat-num">${formatRp(omzetDone)}</div>
-            </div>
-          `;
-        }
-
-        const statusFilter = document.getElementById("filter-status")?.value || "all";
-        const serviceFilter = document.getElementById("filter-service")?.value || "all";
-
-        const filteredOrders = roomOrders.filter((o) => {
-          const sOk = statusFilter === "all" || o.status === statusFilter;
-          const srvOk = serviceFilter === "all" || (Array.isArray(o.items) && o.items.some((it) => it.serviceType === serviceFilter));
-          return sOk && srvOk;
-        });
-
-        if (listEl) {
-          if (filteredOrders.length === 0) {
-            listEl.innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;padding:12px 0;">Tidak ada pesanan yang cocok dengan filter saat ini.</div>`;
-          } else {
-            listEl.innerHTML = filteredOrders.map((order) => `
-              <div class="order-card">
-                <div class="order-head">
-                  <div>
-                    <div style="font-size:15px;font-weight:800;">#${escapeHtml(order.code)} &bull; ${escapeHtml(order.table || "Take Away / Tanpa Meja")}</div>
-                    <div style="font-size:12px;color:var(--text-muted);">Pemesan: ${escapeHtml(order.customer || "-")} &bull; ${escapeHtml(order.timeLabel || "")}</div>
-                  </div>
-                  <span class="badge ${statusBadgeClass(order.status)}">${escapeHtml(order.status)}</span>
-                </div>
-
-                <div style="font-size:13.5px;">
-                  ${(order.items || []).map((it) => `
-                    <div style="margin-bottom:4px;">
-                      <strong>${it.qty}x ${escapeHtml(it.name)}</strong>
-                      ${it.serviceType ? `<span class="badge badge-baru">${escapeHtml(it.serviceType)}</span>` : ""}
-                      <span style="float:right;font-weight:700;">${formatRp(Number(it.qty || 1) * Number(it.price || 0))}</span>
-                      ${it.note ? `<div style="font-size:12px;color:#b45309;">Catatan: ${escapeHtml(it.note)}</div>` : ""}
-                    </div>
-                  `).join("")}
-                </div>
-
-                <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #f3e8dc;display:flex;justify-content:space-between;align-items:center;">
-                  <span style="font-weight:800;font-size:15px;color:#7c2d12;">Total: ${formatRp(order.total)}</span>
-                </div>
-
-                <div class="order-actions">
-                  ${order.status !== "Diproses" && order.status !== "Selesai" && order.status !== "Dibatalkan" ? `<button type="button" class="btn btn-sm btn-soft" data-order-status="${order.id}" data-next-status="Diproses">Proses</button>` : ""}
-                  ${order.status !== "Selesai" && order.status !== "Dibatalkan" ? `<button type="button" class="btn btn-sm btn-success" data-order-status="${order.id}" data-next-status="Selesai">Selesai</button>` : ""}
-                  ${order.status !== "Dibatalkan" && order.status !== "Selesai" ? `<button type="button" class="btn btn-sm btn-danger-soft" data-order-status="${order.id}" data-next-status="Dibatalkan">Batalkan</button>` : ""}
-                  <button type="button" class="btn btn-sm btn-primary" data-open-receipt-id="${order.id}">Struk</button>
-                </div>
-              </div>
-            `).join("");
-          }
-        }
-
-        if (managerEl) {
-          managerEl.innerHTML = appState.menus.map((m) => `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed #f3e8dc;flex-wrap:wrap;">
-              <div>
-                <strong>${escapeHtml(m.name)}</strong>
-                <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(m.category)} &bull; ${formatRp(m.price)}</div>
-              </div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <button type="button" class="btn btn-sm ${m.available !== false ? "btn-soft" : "btn-danger-soft"}" data-toggle-avail="${m.id}">
-                  ${m.available !== false ? "Tersedia" : "Habis"}
-                </button>
-                <button type="button" class="btn btn-sm btn-danger-soft" data-delete-menu="${m.id}">Hapus</button>
-              </div>
-            </div>
-          `).join("");
-        }
-      }
-
-      function applyRoleView() {
-        const guestView = document.getElementById("view-guest");
-        const cashierView = document.getElementById("view-cashier");
-        const stickyBar = document.getElementById("sticky-order-bar");
-        const btnGuest = document.getElementById("btn-role-guest");
-        const btnCashier = document.getElementById("btn-role-cashier");
-
-        const isCashier = appState.role === "cashier";
-        if (guestView) guestView.style.display = isCashier ? "none" : "block";
-        if (cashierView) cashierView.style.display = isCashier ? "block" : "none";
-        if (stickyBar) stickyBar.style.display = isCashier ? "none" : "block";
-
-        if (btnGuest) btnGuest.classList.toggle("active", !isCashier);
-        if (btnCashier) btnCashier.classList.toggle("active", isCashier);
-      }
-
-      function renderAll() {
-        const roomBadge = document.getElementById("room-badge");
-        const tableInput = document.getElementById("input-table");
-        const customerInput = document.getElementById("input-customer");
-        const soundBtn = document.getElementById("btn-toggle-sound");
-
-        if (roomBadge) roomBadge.textContent = `Ruang: ${appState.roomCode}`;
-        if (tableInput && document.activeElement !== tableInput) tableInput.value = appState.tableName;
-        if (customerInput && document.activeElement !== customerInput) customerInput.value = appState.customerName;
-        if (soundBtn) soundBtn.textContent = `Suara: ${appState.soundEnabled ? "ON" : "OFF"}`;
-
-        updateSyncChip();
-        applyRoleView();
-        renderCategoryTabs();
-        renderMenuList();
-        renderCartAndSticky();
-        renderGuestOrders();
-        renderCashierView();
-      }
-
-      function submitOrder() {
-        const { totalQty, totalPrice, entries } = getCartSummary();
-        if (totalQty === 0 || entries.length === 0) {
-          showToast("Pilih minimal 1 menu terlebih dahulu.");
-          return;
-        }
-
-        const tableVal = String(document.getElementById("input-table")?.value || appState.tableName || "").trim();
-        const custVal = String(document.getElementById("input-customer")?.value || appState.customerName || "").trim();
-        appState.tableName = tableVal;
-        appState.customerName = custVal;
-
-        const now = new Date();
-        const code = "DK-" + String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0") + "-" + String(Math.floor(10 + Math.random() * 89));
-
-        const newOrder = {
-          id: "ord_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          code,
-          roomCode: appState.roomCode,
-          table: tableVal,
-          customer: custVal,
-          status: "Baru",
-          createdAt: now.toISOString(),
-          timeLabel: now.toLocaleString("id-ID", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" }),
-          items: entries,
-          total: totalPrice
-        };
-
-        appState.orders.unshift(newOrder);
-        appState.cart = {};
-        saveLocalState(true);
-        syncRoomToFirebase();
-        renderAll();
-        showToast(`Pesanan ${code} berhasil dikirim ke dapur kakoce!`);
-      }
-
-      /* STRUK MODAL, CETAK, PDF, WHATSAPP, SALIN */
-      function buildReceiptHtml(order) {
-        if (!order) return "<div>Data struk tidak tersedia.</div>";
-        const itemsHtml = (order.items || []).map((it) => `
-          <div class="receipt-row">
-            <span>${it.qty}x ${escapeHtml(it.name)}${it.serviceType ? ` (${escapeHtml(it.serviceType)})` : ""}</span>
-            <span>${formatRp(Number(it.qty || 1) * Number(it.price || 0))}</span>
-          </div>
-          ${it.note ? `<div style="font-size:11.5px;color:#4b5563;">Catatan: ${escapeHtml(it.note)}</div>` : ""}
-        `).join("");
-
-        return `
-          <div style="text-align:center;font-weight:800;font-size:15px;">dapur kakoce</div>
-          <div style="text-align:center;font-size:11.5px;color:#4b5563;">Ruang: ${escapeHtml(order.roomCode || appState.roomCode)}</div>
-          <hr class="receipt-hr">
-          <div>No. Pesanan: <strong>${escapeHtml(order.code || order.id)}</strong></div>
-          <div>Meja: ${escapeHtml(order.table || "Take Away / Tanpa Meja")}</div>
-          <div>Pemesan: ${escapeHtml(order.customer || "-")}</div>
-          <div>Waktu: ${escapeHtml(order.timeLabel || new Date().toLocaleString("id-ID"))}</div>
-          <div>Status: ${escapeHtml(order.status || "Baru")}</div>
-          <hr class="receipt-hr">
-          ${itemsHtml}
-          <hr class="receipt-hr">
-          <div class="receipt-row" style="font-weight:800;font-size:14px;">
-            <span>TOTAL</span>
-            <span>${formatRp(order.total)}</span>
-          </div>
-          <div style="text-align:center;margin-top:10px;font-size:11.5px;color:#4b5563;">Terima kasih telah memesan di dapur kakoce!</div>
-        `;
-      }
-
-      function buildReceiptPlainText(order) {
-        if (!order) return "";
-        const lines = [
-          "================================",
-          "         dapur kakoce",
-          `Ruang : ${order.roomCode || appState.roomCode}`,
-          `No.   : ${order.code || order.id}`,
-          `Meja  : ${order.table || "Take Away / Tanpa Meja"}`,
-          `Nama  : ${order.customer || "-"}`,
-          `Waktu : ${order.timeLabel || new Date().toLocaleString("id-ID")}`,
-          `Status: ${order.status || "Baru"}`,
-          "--------------------------------"
-        ];
-        (order.items || []).forEach((it) => {
-          const srv = it.serviceType ? ` [${it.serviceType}]` : "";
-          lines.push(`${it.qty}x ${it.name}${srv} = ${formatRp(Number(it.qty || 1) * Number(it.price || 0))}`);
-          if (it.note) lines.push(`   Catatan: ${it.note}`);
-        });
-        lines.push("--------------------------------");
-        lines.push(`TOTAL: ${formatRp(order.total)}`);
-        lines.push("================================");
-        lines.push("Terima kasih - dapur kakoce");
-        return lines.join("
-");
-      }
-
-      function openReceiptById(orderId) {
-        const order = appState.orders.find((o) => String(o.id) === String(orderId) || String(o.code) === String(orderId));
-        if (!order) {
-          showToast("Pesanan tidak ditemukan.");
-          return;
-        }
-        appState.activeReceiptOrder = order;
-        const bodyEl = document.getElementById("receipt-body");
-        const modalEl = document.getElementById("receipt-modal");
-        if (bodyEl) bodyEl.innerHTML = buildReceiptHtml(order);
-        if (modalEl) {
-          modalEl.classList.add("open");
-          modalEl.setAttribute("aria-hidden", "false");
-        }
-      }
-
-      function closeModal(id) {
-        const modalEl = document.getElementById(id);
-        if (!modalEl) return;
-        modalEl.classList.remove("open");
-        modalEl.setAttribute("aria-hidden", "true");
-      }
-
-      function openModal(id) {
-        const modalEl = document.getElementById(id);
-        if (!modalEl) return;
-        modalEl.classList.add("open");
-        modalEl.setAttribute("aria-hidden", "false");
-      }
-
-      function escapePdfText(str) {
-        return String(str || "")
-          .replace(/[^ -~]/g, "-")
-          .replace(/\/g, "\\")
-          .replace(/\(/g, "\(")
-          .replace(/\)/g, "\)");
-      }
-
-      function downloadReceiptPdf(order) {
-        if (!order) return;
-        const rawLines = buildReceiptPlainText(order).split("
-");
-        let y = 760;
-        const ops = ["BT", "/F1 11 Tf", "50 " + y + " Td", "15 TL"];
-        rawLines.forEach((line, idx) => {
-          if (idx === 0) {
-            ops.push("(" + escapePdfText(line) + ") Tj");
-          } else {
-            ops.push("T* (" + escapePdfText(line) + ") Tj");
-          }
-        });
-        ops.push("ET");
-        const contentStream = ops.join("
-");
-
-        const objects = [
-          "1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-",
-          "2 0 obj
-<< /Type /Pages /Kids [3 0 R] /Count 1 >>
-endobj
-",
-          "3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
-endobj
-",
-          "4 0 obj
-<< /Length " + contentStream.length + " >>
-stream
-" + contentStream + "
-endstream
-endobj
-",
-          "5 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
-endobj
-"
-        ];
-
-        let pdf = "%PDF-1.4
-";
-        const offsets = [0];
-        objects.forEach((obj) => {
-          offsets.push(pdf.length);
-          pdf += obj;
-        });
-        const xrefPos = pdf.length;
-        pdf += "xref
-0 " + (objects.length + 1) + "
-";
-        pdf += "0000000000 65535 f 
-";
-        for (let i = 1; i <= objects.length; i++) {
-          pdf += String(offsets[i]).padStart(10, "0") + " 00000 n 
-";
-        }
-        pdf += "trailer
-<< /Size " + (objects.length + 1) + " /Root 1 0 R >>
-startxref
-" + xrefPos + "
-%%EOF";
-
-        const blob = new Blob([pdf], { type: "application/pdf" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `struk-${order.code || "dapur-kakoce"}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast("PDF struk sedang diunduh.");
-      }
-
-      function sendReceiptToWhatsApp(order) {
-        if (!order) return;
-        const text = buildReceiptPlainText(order);
-        const waUrl = "https://wa.me/?text=" + encodeURIComponent(text);
-        window.open(waUrl, "_blank", "noopener,noreferrer");
-      }
-
-      function copyReceiptText(order) {
-        if (!order) return;
-        const text = buildReceiptPlainText(order);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text)
-            .then(() => showToast("Teks struk disalin."))
-            .catch(() => showToast("Gagal menyalin otomatis."));
-        } else {
-          showToast("Salin manual dari pratinjau struk.");
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function escapeAttr(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/"/g, "&quot;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
-      }
-
-      /* EVENT LISTENERS */
-      document.getElementById("btn-role-guest")?.addEventListener("click", () => {
-        appState.role = "guest";
-        saveLocalState(false);
-        renderAll();
-      });
-
-      document.getElementById("btn-role-cashier")?.addEventListener("click", () => {
-        appState.role = "cashier";
-        saveLocalState(false);
-        renderAll();
-      });
-
-      document.getElementById("input-table")?.addEventListener("input", (e) => {
-        appState.tableName = e.target.value;
-        saveLocalState(false);
-      });
-
-      document.getElementById("input-customer")?.addEventListener("input", (e) => {
-        appState.customerName = e.target.value;
-        saveLocalState(false);
-      });
-
-      document.getElementById("input-search-menu")?.addEventListener("input", (e) => {
-        appState.searchQuery = e.target.value;
-        renderMenuList();
-      });
-
-      document.getElementById("category-tabs")?.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-category]");
-        if (!btn) return;
-        appState.activeCategory = btn.getAttribute("data-category");
-        saveLocalState(false);
-        renderCategoryTabs();
-        renderMenuList();
-      });
-
-      document.getElementById("dapur-kakoce-menu-list")?.addEventListener("click", (e) => {
-        const stepBtn = e.target.closest("[data-step-id]");
-        if (stepBtn) {
-          const id = stepBtn.getAttribute("data-step-id");
-          const delta = Number(stepBtn.getAttribute("data-delta") || 0);
-          const entry = ensureCartEntry(id);
-          entry.qty = Math.max(0, Number(entry.qty || 0) + delta);
-          saveLocalState(false);
-          renderMenuList();
-          renderCartAndSticky();
-          return;
-        }
-
-        const srvBtn = e.target.closest("[data-service-id]");
-        if (srvBtn) {
-          const id = srvBtn.getAttribute("data-service-id");
-          const srv = srvBtn.getAttribute("data-service");
-          const entry = ensureCartEntry(id);
-          entry.serviceType = srv;
-          saveLocalState(false);
-          renderMenuList();
-          renderCartAndSticky();
-          return;
-        }
-
-        const quickBtn = e.target.closest("[data-quick-note-id]");
-        if (quickBtn) {
-          const id = quickBtn.getAttribute("data-quick-note-id");
-          const noteText = quickBtn.getAttribute("data-quick-note");
-          const entry = ensureCartEntry(id);
-          const current = String(entry.note || "").trim();
-          entry.note = current ? `${current}, ${noteText}` : noteText;
-          if (Number(entry.qty || 0) === 0) entry.qty = 1;
-          saveLocalState(false);
-          renderMenuList();
-          renderCartAndSticky();
-        }
-      });
-
-      document.getElementById("dapur-kakoce-menu-list")?.addEventListener("input", (e) => {
-        const noteInput = e.target.closest("[data-note-id]");
-        if (!noteInput) return;
-        const id = noteInput.getAttribute("data-note-id");
-        const entry = ensureCartEntry(id);
-        entry.note = noteInput.value;
-        saveLocalState(false);
-        renderCartAndSticky();
-      });
-
-      document.getElementById("btn-restore-menu")?.addEventListener("click", () => {
-        appState.menus = cloneDefaultMenus();
-        saveLocalState(true);
-        syncRoomToFirebase();
-        renderAll();
-        showToast("Menu bawaan dapur kakoce dipulihkan.");
-      });
-
-      document.getElementById("btn-clear-cart")?.addEventListener("click", () => {
-        appState.cart = {};
-        saveLocalState(false);
-        renderMenuList();
-        renderCartAndSticky();
-        showToast("Keranjang dikosongkan.");
-      });
-
-      document.getElementById("btn-submit-order")?.addEventListener("click", submitOrder);
-      document.getElementById("sticky-submit-btn")?.addEventListener("click", submitOrder);
-
-      document.getElementById("cashier-orders-list")?.addEventListener("click", (e) => {
-        const statusBtn = e.target.closest("[data-order-status]");
-        if (statusBtn) {
-          const id = statusBtn.getAttribute("data-order-status");
-          const nextStatus = statusBtn.getAttribute("data-next-status");
-          const order = appState.orders.find((o) => String(o.id) === String(id));
-          if (order) {
-            order.status = nextStatus;
-            saveLocalState(true);
-            syncRoomToFirebase();
-            renderAll();
-            showToast(`Status pesanan diubah menjadi ${nextStatus}.`);
-          }
-          return;
-        }
-
-        const receiptBtn = e.target.closest("[data-open-receipt-id]");
-        if (receiptBtn) {
-          openReceiptById(receiptBtn.getAttribute("data-open-receipt-id"));
-        }
-      });
-
-      document.getElementById("filter-status")?.addEventListener("change", renderCashierView);
-      document.getElementById("filter-service")?.addEventListener("change", renderCashierView);
-
-      document.getElementById("btn-toggle-sound")?.addEventListener("click", () => {
-        appState.soundEnabled = !appState.soundEnabled;
-        saveLocalState(false);
-        renderAll();
-      });
-
-      document.getElementById("btn-clear-finished")?.addEventListener("click", () => {
-        appState.orders = appState.orders.filter(
-          (o) => !(o.roomCode === appState.roomCode && (o.status === "Selesai" || o.status === "Dibatalkan"))
-        );
-        saveLocalState(true);
-        syncRoomToFirebase();
-        renderAll();
-        showToast("Pesanan selesai & dibatalkan dibersihkan.");
-      });
-
-      document.getElementById("form-add-menu")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nameEl = document.getElementById("new-menu-name");
-        const catEl = document.getElementById("new-menu-category");
-        const priceEl = document.getElementById("new-menu-price");
-        const descEl = document.getElementById("new-menu-desc");
-
-        const name = String(nameEl?.value || "").trim();
-        const category = String(catEl?.value || "Makanan");
-        const price = Number(priceEl?.value || 0);
-        const desc = String(descEl?.value || "").trim();
-
-        if (!name || price <= 0) {
-          showToast("Lengkapi nama menu dan harga.");
-          return;
-        }
-
-        appState.menus.push({
-          id: "menu_" + Date.now(),
-          name,
-          category,
-          price,
-          desc: desc || "Menu baru dapur kakoce",
-          available: true
-        });
-
-        if (nameEl) nameEl.value = "";
-        if (priceEl) priceEl.value = "";
-        if (descEl) descEl.value = "";
-
-        saveLocalState(true);
-        syncRoomToFirebase();
-        renderAll();
-        showToast("Menu baru ditambahkan.");
-      });
-
-      document.getElementById("cashier-menu-manager")?.addEventListener("click", (e) => {
-        const availBtn = e.target.closest("[data-toggle-avail]");
-        if (availBtn) {
-          const id = availBtn.getAttribute("data-toggle-avail");
-          const item = appState.menus.find((m) => m.id === id);
-          if (item) {
-            item.available = item.available === false ? true : false;
-            saveLocalState(true);
-            syncRoomToFirebase();
-            renderAll();
-          }
-          return;
-        }
-
-        const delBtn = e.target.closest("[data-delete-menu]");
-        if (delBtn) {
-          const id = delBtn.getAttribute("data-delete-menu");
-          appState.menus = appState.menus.filter((m) => m.id !== id);
-          if (appState.menus.length === 0) appState.menus = cloneDefaultMenus();
-          saveLocalState(true);
-          syncRoomToFirebase();
-          renderAll();
-          showToast("Menu dihapus.");
-        }
-      });
-
-      /* Receipt Modal Controls */
-      document.getElementById("btn-close-receipt")?.addEventListener("click", () => closeModal("receipt-modal"));
-      document.getElementById("receipt-modal")?.addEventListener("click", (e) => {
-        if (e.target && e.target.id === "receipt-modal") closeModal("receipt-modal");
-      });
-      document.getElementById("btn-print-receipt")?.addEventListener("click", () => {
-        window.print();
-      });
-      document.getElementById("btn-pdf-receipt")?.addEventListener("click", () => {
-        downloadReceiptPdf(appState.activeReceiptOrder);
-      });
-      document.getElementById("btn-wa-receipt")?.addEventListener("click", () => {
-        sendReceiptToWhatsApp(appState.activeReceiptOrder);
-      });
-      document.getElementById("btn-copy-receipt")?.addEventListener("click", () => {
-        copyReceiptText(appState.activeReceiptOrder);
-      });
-
-      /* Room & Guide Modals */
-      document.getElementById("btn-open-room")?.addEventListener("click", () => {
-        const rInput = document.getElementById("input-room-code");
-        const fInput = document.getElementById("input-firebase-url");
-        if (rInput) rInput.value = appState.roomCode;
-        if (fInput) fInput.value = appState.firebaseUrl;
-        openModal("room-modal");
-      });
-      document.getElementById("btn-close-room")?.addEventListener("click", () => closeModal("room-modal"));
-      document.getElementById("room-modal")?.addEventListener("click", (e) => {
-        if (e.target && e.target.id === "room-modal") closeModal("room-modal");
-      });
-      document.getElementById("btn-save-room")?.addEventListener("click", () => {
-        const rVal = document.getElementById("input-room-code")?.value;
-        const fVal = document.getElementById("input-firebase-url")?.value;
-        appState.roomCode = normalizeRoomCode(rVal);
-        appState.firebaseUrl = normalizeFirebaseUrl(fVal);
-        saveLocalState(false);
-        startFirebasePolling();
-        renderAll();
-        closeModal("room-modal");
-        showToast(`Ruang aktif: ${appState.roomCode}`);
-      });
-
-      document.getElementById("btn-open-guide")?.addEventListener("click", () => openModal("guide-modal"));
-      document.getElementById("btn-close-guide")?.addEventListener("click", () => closeModal("guide-modal"));
-      document.getElementById("guide-modal")?.addEventListener("click", (e) => {
-        if (e.target && e.target.id === "guide-modal") closeModal("guide-modal");
-      });
-
-      if (channel) {
-        channel.addEventListener("message", (event) => {
-          const msg = event.data;
-          if (!msg || msg.type !== "STATE_UPDATED" || msg.roomCode !== appState.roomCode) return;
-          const prevCount = appState.orders.length;
-          if (Array.isArray(msg.menus) && msg.menus.length > 0) appState.menus = msg.menus;
-          if (Array.isArray(msg.orders)) {
-            appState.orders = msg.orders;
-            if (appState.orders.length > prevCount && appState.role === "cashier") {
-              playOrderTone();
-              showToast("Pesanan baru masuk ke kasir!");
-            }
-          }
-          saveLocalState(false);
-          renderAll();
-        });
-      }
-
-
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js").catch(function (err) {
-            console.warn("Registrasi Service Worker gagal:", err);
-          });
-        });
-      }
-
-      loadLocalState();
+    } catch (e) {
+      menuItems = [...DEFAULT_MENU];
+    }
+
+    try {
+      const savedOrders = JSON.parse(localStorage.getItem(STORAGE_ORDERS));
+      orders = Array.isArray(savedOrders) ? savedOrders : [];
+    } catch (e) {
+      orders = [];
+    }
+  }
+
+  function saveMenu() {
+    localStorage.setItem(STORAGE_MENU, JSON.stringify(menuItems));
+    broadcastUpdate();
+  }
+
+  function saveOrders() {
+    localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
+    broadcastUpdate();
+  }
+
+  function broadcastUpdate() {
+    if (channel) channel.postMessage({ type: 'SYNC_UPDATE' });
+  }
+
+  if (channel) {
+    channel.onmessage = () => {
+      loadData();
       renderAll();
-      startFirebasePolling();
-    })();
-  </script>
+    };
+  }
+
+  window.addEventListener('storage', () => {
+    loadData();
+    renderAll();
+  });
+
+  function formatRp(num) {
+    return 'Rp ' + Number(num).toLocaleString('id-ID');
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('cartBar').style.display = (tab === 'kasir') ? 'flex' : 'none';
+  }
+
+  function setOrderType(type) {
+    orderType = type;
+    document.getElementById('btnDineIn').classList.toggle('active', type === 'Dine-In');
+    document.getElementById('btnTakeAway').classList.toggle('active', type === 'Take-Away');
+  }
+
+  function renderCategories() {
+    const cats = ['Semua', ...new Set(menuItems.map(m => m.category))];
+    const bar = document.getElementById('categoryBar');
+    bar.innerHTML = cats.map(c =>
+      `<button class="cat-pill ${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
+    ).join('');
+  }
+
+  function selectCategory(cat) {
+    activeCategory = cat;
+    renderCategories();
+    renderMenuGrid();
+  }
+
+  function renderMenuGrid() {
+    const grid = document.getElementById('menuGrid');
+    const filtered = activeCategory === 'Semua' ? menuItems : menuItems.filter(m => m.category === activeCategory);
+    grid.innerHTML = filtered.map(item => {
+      const qty = cart[item.id] || 0;
+      return `
+        <div class="menu-card">
+          <div>
+            <div class="menu-cat">${item.category}</div>
+            <div class="menu-name">${item.name}</div>
+            <div class="menu-price">${formatRp(item.price)}</div>
+          </div>
+          <div class="qty-control">
+            <button class="btn-qty btn-minus" onclick="updateCart('${item.id}', -1)">-</button>
+            <span class="qty-val">${qty}</span>
+            <button class="btn-qty btn-plus" onclick="updateCart('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateCart(id, delta) {
+    const next = (cart[id] || 0) + delta;
+    if (next <= 0) delete cart[id];
+    else cart[id] = next;
+    renderMenuGrid();
+    updateCartBar();
+  }
+
+  function updateCartBar() {
+    let totalItems = 0;
+    let totalPrice = 0;
+    for (const [id, qty] of Object.entries(cart)) {
+      const item = menuItems.find(m => m.id === id);
+      if (item) {
+        totalItems += qty;
+        totalPrice += item.price * qty;
+      }
+    }
+    document.getElementById('cartCountText').textContent = `${totalItems} item dipilih`;
+    document.getElementById('cartTotalText').textContent = formatRp(totalPrice);
+    document.getElementById('btnSubmitOrder').disabled = totalItems === 0;
+  }
+
+  function submitOrder() {
+    const items = [];
+    let total = 0;
+    for (const [id, qty] of Object.entries(cart)) {
+      const m = menuItems.find(x => x.id === id);
+      if (m) {
+        items.push({ name: m.name, price: m.price, qty });
+        total += m.price * qty;
+      }
+    }
+    if (items.length === 0) return;
+
+    const custInput = document.getElementById('customerInfo').value.trim();
+    const newOrder = {
+      id: 'ORD-' + Date.now().toString().slice(-5),
+      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      type: orderType,
+      customer: custInput || (orderType === 'Dine-In' ? 'Meja Umum' : 'Pelanggan Take-Away'),
+      items,
+      total,
+      status: 'pending'
+    };
+
+    orders.unshift(newOrder);
+    saveOrders();
+    cart = {};
+    document.getElementById('customerInfo').value = '';
+    renderAll();
+    showReceipt(newOrder);
+  }
+
+  function renderKitchen() {
+    const list = document.getElementById('kitchenList');
+    const pending = orders.filter(o => o.status === 'pending').length;
+    document.getElementById('pendingCount').textContent = pending;
+
+    if (orders.length === 0) {
+      list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:32px 12px;">Belum ada pesanan masuk ke dapur.</div>`;
+      return;
+    }
+
+    list.innerHTML = orders.map(o => `
+      <div class="order-card ${o.status === 'done' ? 'done' : ''}">
+        <div class="order-header">
+          <div>
+            <strong>#${o.id} — ${o.customer}</strong>
+            <div style="font-size:0.75rem; color:var(--muted);">Pukul ${o.time}</div>
+          </div>
+          <span class="badge ${o.type === 'Dine-In' ? 'badge-dine' : 'badge-take'}">${o.type}</span>
+        </div>
+        <ul class="order-items">
+          ${o.items.map(i => `<li><span>${i.qty}x ${i.name}</span><span>${formatRp(i.price * i.qty)}</span></li>`).join('')}
+        </ul>
+        <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;">
+          <span>Total</span>
+          <span>${formatRp(o.total)}</span>
+        </div>
+        <div class="order-actions">
+          ${o.status === 'pending'
+            ? `<button class="btn-sm btn-done" onclick="markOrderDone('${o.id}')">✓ Tandai Selesai</button>`
+            : `<button class="btn-sm btn-receipt" disabled>✓ Sudah Disajikan</button>`}
+          <button class="btn-sm btn-receipt" onclick="showReceiptById('${o.id}')">🧾 Struk</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function markOrderDone(id) {
+    const o = orders.find(x => x.id === id);
+    if (o) {
+      o.status = 'done';
+      saveOrders();
+      renderKitchen();
+    }
+  }
+
+  function clearCompletedOrders() {
+    orders = orders.filter(o => o.status !== 'done');
+    saveOrders();
+    renderKitchen();
+  }
+
+  function showReceiptById(id) {
+    const o = orders.find(x => x.id === id);
+    if (o) showReceipt(o);
+  }
+
+  function showReceipt(o) {
+    document.getElementById('receiptMeta').innerHTML = `
+      <div class="receipt-row"><span>No. Order:</span><span>${o.id}</span></div>
+      <div class="receipt-row"><span>Waktu:</span><span>${o.time}</span></div>
+      <div class="receipt-row"><span>Tipe:</span><span>${o.type}</span></div>
+      <div class="receipt-row"><span>Pelanggan:</span><span>${o.customer}</span></div>
+    `;
+    document.getElementById('receiptItems').innerHTML = o.items.map(i => `
+      <div class="receipt-row">
+        <span>${i.qty}x ${i.name}</span>
+        <span>${formatRp(i.price * i.qty)}</span>
+      </div>
+    `).join('');
+    document.getElementById('receiptTotal').textContent = formatRp(o.total);
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receiptModal').classList.remove('open');
+  }
+
+  function renderMenuManager() {
+    const el = document.getElementById('menuManageList');
+    el.innerHTML = menuItems.map(m => `
+      <div class="mgr-item">
+        <div>
+          <div style="font-weight:700; font-size:0.9rem;">${m.name}</div>
+          <div style="font-size:0.78rem; color:var(--muted);">${m.category} • ${formatRp(m.price)}</div>
+        </div>
+        <button class="btn-del" onclick="deleteMenuItem('${m.id}')">Hapus</button>
+      </div>
+    `).join('');
+  }
+
+  function addMenuItem() {
+    const name = document.getElementById('newMenuName').value.trim();
+    const price = parseInt(document.getElementById('newMenuPrice').value, 10);
+    const category = document.getElementById('newMenuCat').value;
+    if (!name || isNaN(price) || price <= 0) {
+      alert('Isi nama menu dan harga dengan benar.');
+      return;
+    }
+    menuItems.push({ id: 'm' + Date.now(), name, price, category });
+    saveMenu();
+    document.getElementById('newMenuName').value = '';
+    document.getElementById('newMenuPrice').value = '';
+    renderAll();
+  }
+
+  function deleteMenuItem(id) {
+    if (menuItems.length <= 1) {
+      alert('Minimal harus tersisa 1 menu.');
+      return;
+    }
+    menuItems = menuItems.filter(m => m.id !== id);
+    delete cart[id];
+    saveMenu();
+    renderAll();
+  }
+
+  function exportSyncData() {
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ menuItems, orders }))));
+    navigator.clipboard?.writeText(payload);
+    prompt('Salin kode sinkronisasi berikut:', payload);
+  }
+
+  function importSyncData() {
+    const code = prompt('Tempel kode sinkronisasi dari perangkat lain:');
+    if (!code) return;
+    try {
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+      if (Array.isArray(parsed.menuItems)) menuItems = parsed.menuItems;
+      if (Array.isArray(parsed.orders)) orders = parsed.orders;
+      saveMenu();
+      saveOrders();
+      renderAll();
+      alert('Data berhasil disinkronkan!');
+    } catch (e) {
+      alert('Kode sinkronisasi tidak valid.');
+    }
+  }
+
+  function renderAll() {
+    renderCategories();
+    renderMenuGrid();
+    updateCartBar();
+    renderKitchen();
+    renderMenuManager();
+  }
+
+  // Register Service Worker for PWA / PWABuilder
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  loadData();
+  renderAll();
+</script>
 </body>
 </html>
