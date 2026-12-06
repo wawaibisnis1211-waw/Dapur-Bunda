@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#EA580C" />
-  <title>Dapur Kakoce v4 - Kasir & Dapur</title>
+  <title>Dapur Kakoce v4</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -21,18 +21,18 @@
       --warning: #D97706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 85px; overflow-x: hidden; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 40;
       display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 8px rgba(234,88,12,0.25);
+      box-shadow: 0 2px 8px rgba(234,88,12,0.22);
     }
     header h1 { font-size: 1.15rem; font-weight: 700; }
-    header small { font-size: 0.75rem; opacity: 0.9; display: block; }
-    .sync-badge {
-      background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 99px;
-      font-size: 0.72rem; font-weight: 600;
+    header small { font-size: 0.74rem; opacity: 0.92; display: block; }
+    .sync-pill {
+      background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer; border: none; color: #fff;
     }
     .nav-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); background: #fff;
@@ -47,7 +47,6 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    /* Order Type & Table */
     .order-meta {
       background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px;
       border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
@@ -58,11 +57,10 @@
     }
     .type-btn.active { background: #FFF7ED; border-color: var(--primary); color: var(--primary); }
     .input-field {
-      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border);
-      font-size: 0.88rem; margin-top: 4px;
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 0.86rem; margin-top: 4px; background: #fff;
     }
 
-    /* Category filter */
     .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
     .cat-bar::-webkit-scrollbar { display: none; }
     .cat-pill {
@@ -71,17 +69,19 @@
     }
     .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Menu Grid */
     .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 540px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
     .menu-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
     .menu-cat { font-size: 0.68rem; text-transform: uppercase; color: var(--primary); font-weight: 700; }
     .menu-name { font-size: 0.92rem; font-weight: 700; margin: 4px 0; line-height: 1.25; }
-    .menu-price { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+    .menu-price { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+    .item-note-input {
+      width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px dashed #CBD5E1;
+      font-size: 0.78rem; margin-bottom: 8px; background: #F8FAFC;
+    }
     .qty-control { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .btn-qty {
       width: 30px; height: 30px; border-radius: 8px; border: none; font-weight: 700;
@@ -91,7 +91,6 @@
     .btn-plus { background: var(--primary); color: #fff; }
     .qty-val { font-weight: 700; font-size: 0.92rem; }
 
-    /* Floating Cart Bar */
     .cart-bar {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid var(--border); padding: 10px 16px; z-index: 45;
@@ -99,40 +98,41 @@
       box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
     }
     .btn-checkout {
-      background: var(--primary); color: #fff; border: none; padding: 11px 18px;
-      border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      background: var(--primary); color: #fff; border: none; padding: 11px 16px;
+      border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
     }
     .btn-checkout:disabled { background: #CBD5E1; cursor: not-allowed; }
 
-    /* Kitchen Cards */
     .order-card {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
       padding: 14px; margin-bottom: 12px; border-left: 5px solid var(--warning);
     }
-    .order-card.done { border-left-color: var(--success); opacity: 0.85; }
+    .order-card.done { border-left-color: var(--success); opacity: 0.88; }
     .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
     .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
     .badge-dine { background: #DBEAFE; color: #1D4ED8; }
     .badge-take { background: #FCE7F3; color: #BE185D; }
     .order-items { list-style: none; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); padding: 8px 0; margin: 8px 0; }
-    .order-items li { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 3px 0; }
+    .order-items li { padding: 4px 0; font-size: 0.88rem; }
+    .order-item-top { display: flex; justify-content: space-between; }
+    .order-item-note { font-size: 0.76rem; color: var(--primary-dark); font-style: italic; margin-top: 2px; }
     .order-actions { display: flex; gap: 8px; margin-top: 10px; }
     .btn-sm {
       flex: 1; padding: 8px; border-radius: 8px; border: none; font-weight: 600;
-      font-size: 0.82rem; cursor: pointer;
+      font-size: 0.8rem; cursor: pointer;
     }
     .btn-done { background: var(--success); color: #fff; }
     .btn-receipt { background: #F1F5F9; color: var(--text); }
+    .btn-wa { background: #16A34A; color: #fff; }
 
-    /* Modal Struk */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 60;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 360px;
-      padding: 18px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 14px; width: 100%; max-width: 390px;
+      padding: 18px; max-height: 92vh; overflow-y: auto;
     }
     .receipt-paper {
       font-family: "Courier New", Courier, monospace; font-size: 0.82rem;
@@ -141,8 +141,9 @@
     .receipt-center { text-align: center; }
     .receipt-line { border-top: 1px dashed #64748B; margin: 8px 0; }
     .receipt-row { display: flex; justify-content: space-between; margin: 3px 0; }
+    .receipt-note { font-size: 0.74rem; color: #334155; padding-left: 10px; }
+    .modal-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
-    /* Menu Manager */
     .mgr-form { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
     .mgr-item {
       background: #fff; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
@@ -162,9 +163,9 @@
 <header>
   <div>
     <h1>Dapur Kakoce v4</h1>
-    <small>Sistem Kasir & Layar Koki</small>
+    <small id="syncModeLabel">Kasir & Dapur • Mode Lokal</small>
   </div>
-  <span class="sync-badge" id="syncStatus">Sinkron Aktif</span>
+  <button class="sync-pill" onclick="openSyncModal()">Atur Sync</button>
 </header>
 
 <nav class="nav-tabs">
@@ -180,7 +181,7 @@
       <button type="button" class="type-btn active" id="btnDineIn" onclick="setOrderType('Dine-In')">🍽️ Dine-In</button>
       <button type="button" class="type-btn" id="btnTakeAway" onclick="setOrderType('Take-Away')">🥡 Take-Away</button>
       <div style="grid-column: span 2;">
-        <input type="text" id="customerInfo" class="input-field" placeholder="Nama Pelanggan / Nomor Meja (cth: Meja 04)" />
+        <input type="text" id="customerInfo" class="input-field" placeholder="Nama Pelanggan / Meja (cth: Aki meja 3)" />
       </div>
     </div>
 
@@ -191,17 +192,17 @@
   <!-- TAB 2: DAPUR -->
   <section id="tab-dapur" class="section">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="font-size:1rem;">Antrean Pesanan</h3>
+      <h3 style="font-size:1rem;">Antrean Dapur</h3>
       <button class="btn-receipt" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.78rem;" onclick="clearCompletedOrders()">Hapus Selesai</button>
     </div>
     <div id="kitchenList"></div>
   </section>
 
-  <!-- TAB 3: KELOLA MENU & SINKRONISASI -->
+  <!-- TAB 3: KELOLA MENU -->
   <section id="tab-menu" class="section">
     <div class="mgr-form">
       <h3 style="font-size:0.95rem; margin-bottom:8px;">Tambah Menu Baru</h3>
-      <input type="text" id="newMenuName" class="input-field" placeholder="Nama Menu (cth: Ayam Bakar Kakoce)" />
+      <input type="text" id="newMenuName" class="input-field" placeholder="Nama Menu" />
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
         <input type="number" id="newMenuPrice" class="input-field" placeholder="Harga (Rp)" />
         <select id="newMenuCat" class="input-field">
@@ -210,29 +211,18 @@
           <option value="Cemilan">Cemilan</option>
         </select>
       </div>
-      <button class="btn-checkout" style="width:100%; margin-top:10px;" onclick="addMenuItem()">+ Simpan ke Daftar Menu</button>
+      <button class="btn-checkout" style="width:100%; margin-top:10px;" onclick="addMenuItem()">+ Simpan Menu</button>
     </div>
-
-    <div class="mgr-form">
-      <h3 style="font-size:0.95rem; margin-bottom:6px;">Sinkronisasi Lintas Perangkat</h3>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Salin kode data untuk memindahkan pesanan/menu ke HP Kasir atau Koki lain.</p>
-      <div style="display:flex; gap:8px;">
-        <button class="btn-sm btn-receipt" onclick="exportSyncData()">Salin Data Sync</button>
-        <button class="btn-sm btn-done" onclick="importSyncData()">Tempel Data Sync</button>
-      </div>
-    </div>
-
     <div id="menuManageList"></div>
   </section>
 </div>
 
-<!-- FLOATING CART -->
 <div class="cart-bar" id="cartBar">
   <div>
     <div style="font-size:0.75rem; color:var(--muted);" id="cartCountText">0 item dipilih</div>
     <div style="font-size:1.05rem; font-weight:800; color:var(--primary);" id="cartTotalText">Rp 0</div>
   </div>
-  <button class="btn-checkout" id="btnSubmitOrder" disabled onclick="submitOrder()">Proses & Cetak Struk</button>
+  <button class="btn-checkout" id="btnSubmitOrder" disabled onclick="submitOrder()">Kirim & Struk</button>
 </div>
 
 <!-- MODAL STRUK -->
@@ -241,31 +231,46 @@
     <div class="receipt-paper" id="receiptPrintArea">
       <div class="receipt-center">
         <strong>DAPUR KAKOCE</strong><br/>
-        <span>Struk Pemesanan</span>
+        <span>Struk Pesanan</span>
       </div>
       <div class="receipt-line"></div>
       <div id="receiptMeta"></div>
       <div class="receipt-line"></div>
       <div id="receiptItems"></div>
       <div class="receipt-line"></div>
-      <div class="receipt-row" style="font-weight:bold; font-size:0.9rem;">
+      <div class="receipt-row" style="font-weight:bold; font-size:0.92rem;">
         <span>TOTAL</span>
         <span id="receiptTotal"></span>
       </div>
       <div class="receipt-line"></div>
-      <div class="receipt-center" style="font-size:0.75rem;">
-        Terima kasih atas pesanan Anda!
-      </div>
+      <div class="receipt-center" style="font-size:0.74rem;">Terima kasih!</div>
     </div>
-    <div style="display:flex; gap:8px; margin-top:12px;">
-      <button class="btn-sm btn-done" onclick="window.print()">Cetak Struk</button>
+    <div class="modal-actions-grid">
+      <button class="btn-sm btn-done" onclick="window.print()">Cetak / PDF</button>
+      <button class="btn-sm btn-wa" onclick="sendReceiptWhatsApp()">Kirim WA</button>
+      <button class="btn-sm btn-receipt" onclick="copyReceiptText()">Salin Teks</button>
       <button class="btn-sm btn-receipt" onclick="closeReceiptModal()">Tutup</button>
     </div>
   </div>
 </div>
 
+<!-- MODAL SINKRONISASI FIREBASE / LOKAL -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal-box">
+    <h3 style="font-size:1rem; margin-bottom:6px;">Sinkronisasi Antarperangkat</h3>
+    <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+      Gunakan Firebase Realtime Database URL agar Kasir & Koki sinkron real-time lintas HP, atau tetap gunakan penyimpanan lokal.
+    </p>
+    <label style="font-size:0.78rem; font-weight:600;">Firebase Realtime DB URL (opsional)</label>
+    <input type="text" id="firebaseUrlInput" class="input-field" placeholder="https://projek-anda-default-rtdb.firebaseio.com" />
+    <div class="modal-actions-grid">
+      <button class="btn-sm btn-done" onclick="saveFirebaseConfig()">Simpan & Hubungkan</button>
+      <button class="btn-sm btn-receipt" onclick="closeSyncModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  // Default menu bawaan otomatis
   const DEFAULT_MENU = [
     { id: 'm1', name: 'Nasi Goreng Kakoce Spesial', price: 22000, category: 'Makanan' },
     { id: 'm2', name: 'Ayam Geprek Sambal Korek', price: 18000, category: 'Makanan' },
@@ -277,65 +282,130 @@
     { id: 'm8', name: 'Tahu Crispy Lada Garam', price: 12000, category: 'Cemilan' }
   ];
 
-  const STORAGE_MENU = 'dk_v4_menu';
-  const STORAGE_ORDERS = 'dk_v4_orders';
-  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dapur_kakoce_sync') : null;
+  const STORAGE_MENU = 'dk_v4_rev_menu';
+  const STORAGE_ORDERS = 'dk_v4_rev_orders';
+  const STORAGE_FB_URL = 'dk_v4_rev_fb_url';
+  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dapur_kakoce_v4_rev_sync') : null;
 
   let menuItems = [];
   let orders = [];
-  let cart = {};
+  let cart = {}; // { [id]: { qty: number, note: string } }
   let orderType = 'Dine-In';
   let activeCategory = 'Semua';
+  let currentReceiptOrder = null;
+  let firebaseUrl = localStorage.getItem(STORAGE_FB_URL) || '';
+  let pollTimer = null;
 
-  function loadData() {
+  function loadLocal() {
     try {
-      const savedMenu = JSON.parse(localStorage.getItem(STORAGE_MENU));
-      if (Array.isArray(savedMenu) && savedMenu.length > 0) {
-        menuItems = savedMenu;
-      } else {
-        menuItems = [...DEFAULT_MENU];
-        localStorage.setItem(STORAGE_MENU, JSON.stringify(menuItems));
-      }
-    } catch (e) {
+      const m = JSON.parse(localStorage.getItem(STORAGE_MENU));
+      menuItems = (Array.isArray(m) && m.length > 0) ? m : [...DEFAULT_MENU];
+    } catch {
       menuItems = [...DEFAULT_MENU];
     }
-
     try {
-      const savedOrders = JSON.parse(localStorage.getItem(STORAGE_ORDERS));
-      orders = Array.isArray(savedOrders) ? savedOrders : [];
-    } catch (e) {
+      const o = JSON.parse(localStorage.getItem(STORAGE_ORDERS));
+      orders = Array.isArray(o) ? o : [];
+    } catch {
       orders = [];
     }
   }
 
-  function saveMenu() {
+  function saveLocal() {
     localStorage.setItem(STORAGE_MENU, JSON.stringify(menuItems));
-    broadcastUpdate();
-  }
-
-  function saveOrders() {
     localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
-    broadcastUpdate();
+    if (channel) channel.postMessage({ type: 'UPDATE' });
   }
 
-  function broadcastUpdate() {
-    if (channel) channel.postMessage({ type: 'SYNC_UPDATE' });
+  async function syncToFirebase() {
+    if (!firebaseUrl) return;
+    const base = firebaseUrl.replace(/\/+$/, '');
+    try {
+      await fetch(`${base}/dapur_kakoce_v4.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ menuItems, orders, updatedAt: Date.now() })
+      });
+    } catch (e) {
+      // Fallback silent to local
+    }
+  }
+
+  async function pullFromFirebase() {
+    if (!firebaseUrl) return;
+    const base = firebaseUrl.replace(/\/+$/, '');
+    try {
+      const res = await fetch(`${base}/dapur_kakoce_v4.json`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.menuItems) && data.menuItems.length > 0) {
+        menuItems = data.menuItems;
+      }
+      if (data && Array.isArray(data.orders)) {
+        orders = data.orders;
+      }
+      saveLocal();
+      renderAll();
+    } catch (e) {
+      // Keep local data
+    }
+  }
+
+  function persistAll() {
+    saveLocal();
+    syncToFirebase();
+  }
+
+  function updateSyncBadge() {
+    const el = document.getElementById('syncModeLabel');
+    el.textContent = firebaseUrl
+      ? 'Kasir & Dapur • Firebase Real-Time'
+      : 'Kasir & Dapur • Lokal + Broadcast';
+  }
+
+  function openSyncModal() {
+    document.getElementById('firebaseUrlInput').value = firebaseUrl;
+    document.getElementById('syncModal').classList.add('open');
+  }
+
+  function closeSyncModal() {
+    document.getElementById('syncModal').classList.remove('open');
+  }
+
+  function saveFirebaseConfig() {
+    firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
+    localStorage.setItem(STORAGE_FB_URL, firebaseUrl);
+    updateSyncBadge();
+    closeSyncModal();
+    if (firebaseUrl) {
+      pullFromFirebase();
+      startPolling();
+    } else if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    if (firebaseUrl) {
+      pollTimer = setInterval(pullFromFirebase, 4000);
+    }
   }
 
   if (channel) {
     channel.onmessage = () => {
-      loadData();
+      loadLocal();
       renderAll();
     };
   }
-
   window.addEventListener('storage', () => {
-    loadData();
+    loadLocal();
     renderAll();
   });
 
   function formatRp(num) {
-    return 'Rp ' + Number(num).toLocaleString('id-ID');
+    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
   }
 
   function switchTab(tab, el) {
@@ -354,8 +424,7 @@
 
   function renderCategories() {
     const cats = ['Semua', ...new Set(menuItems.map(m => m.category))];
-    const bar = document.getElementById('categoryBar');
-    bar.innerHTML = cats.map(c =>
+    document.getElementById('categoryBar').innerHTML = cats.map(c =>
       `<button class="cat-pill ${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
     ).join('');
   }
@@ -370,7 +439,8 @@
     const grid = document.getElementById('menuGrid');
     const filtered = activeCategory === 'Semua' ? menuItems : menuItems.filter(m => m.category === activeCategory);
     grid.innerHTML = filtered.map(item => {
-      const qty = cart[item.id] || 0;
+      const entry = cart[item.id] || { qty: 0, note: '' };
+      const safeNote = (entry.note || '').replace(/"/g, '&quot;');
       return `
         <div class="menu-card">
           <div>
@@ -378,20 +448,33 @@
             <div class="menu-name">${item.name}</div>
             <div class="menu-price">${formatRp(item.price)}</div>
           </div>
-          <div class="qty-control">
-            <button class="btn-qty btn-minus" onclick="updateCart('${item.id}', -1)">-</button>
-            <span class="qty-val">${qty}</span>
-            <button class="btn-qty btn-plus" onclick="updateCart('${item.id}', 1)">+</button>
+          <div>
+            <input type="text" class="item-note-input" placeholder="Catatan item (cth: pedas, es dikit)"
+              value="${safeNote}" oninput="setItemNote('${item.id}', this.value)" />
+            <div class="qty-control">
+              <button class="btn-qty btn-minus" onclick="updateCart('${item.id}', -1)">-</button>
+              <span class="qty-val">${entry.qty}</span>
+              <button class="btn-qty btn-plus" onclick="updateCart('${item.id}', 1)">+</button>
+            </div>
           </div>
         </div>
       `;
     }).join('');
   }
 
+  function setItemNote(id, val) {
+    if (!cart[id]) cart[id] = { qty: 0, note: '' };
+    cart[id].note = val;
+  }
+
   function updateCart(id, delta) {
-    const next = (cart[id] || 0) + delta;
-    if (next <= 0) delete cart[id];
-    else cart[id] = next;
+    if (!cart[id]) cart[id] = { qty: 0, note: '' };
+    const nextQty = cart[id].qty + delta;
+    if (nextQty <= 0) {
+      delete cart[id];
+    } else {
+      cart[id].qty = nextQty;
+    }
     renderMenuGrid();
     updateCartBar();
   }
@@ -399,11 +482,11 @@
   function updateCartBar() {
     let totalItems = 0;
     let totalPrice = 0;
-    for (const [id, qty] of Object.entries(cart)) {
+    for (const [id, entry] of Object.entries(cart)) {
       const item = menuItems.find(m => m.id === id);
-      if (item) {
-        totalItems += qty;
-        totalPrice += item.price * qty;
+      if (item && entry.qty > 0) {
+        totalItems += entry.qty;
+        totalPrice += item.price * entry.qty;
       }
     }
     document.getElementById('cartCountText').textContent = `${totalItems} item dipilih`;
@@ -414,30 +497,35 @@
   function submitOrder() {
     const items = [];
     let total = 0;
-    for (const [id, qty] of Object.entries(cart)) {
+    for (const [id, entry] of Object.entries(cart)) {
       const m = menuItems.find(x => x.id === id);
-      if (m) {
-        items.push({ name: m.name, price: m.price, qty });
-        total += m.price * qty;
+      if (m && entry.qty > 0) {
+        items.push({
+          name: m.name,
+          price: m.price,
+          qty: entry.qty,
+          note: (entry.note || '').trim()
+        });
+        total += m.price * entry.qty;
       }
     }
     if (items.length === 0) return;
 
-    const custInput = document.getElementById('customerInfo').value.trim();
+    const cust = document.getElementById('customerInfo').value.trim();
     const newOrder = {
       id: 'ORD-' + Date.now().toString().slice(-5),
       time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       type: orderType,
-      customer: custInput || (orderType === 'Dine-In' ? 'Meja Umum' : 'Pelanggan Take-Away'),
+      customer: cust || (orderType === 'Dine-In' ? 'Meja Umum' : 'Take-Away'),
       items,
       total,
       status: 'pending'
     };
 
     orders.unshift(newOrder);
-    saveOrders();
     cart = {};
     document.getElementById('customerInfo').value = '';
+    persistAll();
     renderAll();
     showReceipt(newOrder);
   }
@@ -448,7 +536,7 @@
     document.getElementById('pendingCount').textContent = pending;
 
     if (orders.length === 0) {
-      list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:32px 12px;">Belum ada pesanan masuk ke dapur.</div>`;
+      list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:32px 12px;">Belum ada pesanan di antrean dapur.</div>`;
       return;
     }
 
@@ -462,7 +550,15 @@
           <span class="badge ${o.type === 'Dine-In' ? 'badge-dine' : 'badge-take'}">${o.type}</span>
         </div>
         <ul class="order-items">
-          ${o.items.map(i => `<li><span>${i.qty}x ${i.name}</span><span>${formatRp(i.price * i.qty)}</span></li>`).join('')}
+          ${o.items.map(i => `
+            <li>
+              <div class="order-item-top">
+                <span><strong>${i.qty}x</strong> ${i.name}</span>
+                <span>${formatRp(i.price * i.qty)}</span>
+              </div>
+              ${i.note ? `<div class="order-item-note">Catatan: ${i.note}</div>` : ''}
+            </li>
+          `).join('')}
         </ul>
         <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;">
           <span>Total</span>
@@ -470,9 +566,9 @@
         </div>
         <div class="order-actions">
           ${o.status === 'pending'
-            ? `<button class="btn-sm btn-done" onclick="markOrderDone('${o.id}')">✓ Tandai Selesai</button>`
-            : `<button class="btn-sm btn-receipt" disabled>✓ Sudah Disajikan</button>`}
-          <button class="btn-sm btn-receipt" onclick="showReceiptById('${o.id}')">🧾 Struk</button>
+            ? `<button class="btn-sm btn-done" onclick="markOrderDone('${o.id}')">Selesai</button>`
+            : `<button class="btn-sm btn-receipt" disabled>Selesai</button>`}
+          <button class="btn-sm btn-receipt" onclick="showReceiptById('${o.id}')">Struk</button>
         </div>
       </div>
     `).join('');
@@ -482,14 +578,14 @@
     const o = orders.find(x => x.id === id);
     if (o) {
       o.status = 'done';
-      saveOrders();
+      persistAll();
       renderKitchen();
     }
   }
 
   function clearCompletedOrders() {
     orders = orders.filter(o => o.status !== 'done');
-    saveOrders();
+    persistAll();
     renderKitchen();
   }
 
@@ -498,17 +594,38 @@
     if (o) showReceipt(o);
   }
 
+  function formatReceiptPlainText(o) {
+    const lines = [
+      '*DAPUR KAKOCE*',
+      `No: ${o.id} | ${o.time}`,
+      `Tipe: ${o.type} (${o.customer})`,
+      '------------------------------'
+    ];
+    o.items.forEach(i => {
+      lines.push(`${i.qty}x ${i.name} - ${formatRp(i.price * i.qty)}`);
+      if (i.note) lines.push(`  _Catatan: ${i.note}_`);
+    });
+    lines.push('------------------------------');
+    lines.push(`*TOTAL: ${formatRp(o.total)}*`);
+    return lines.join('
+');
+  }
+
   function showReceipt(o) {
+    currentReceiptOrder = o;
     document.getElementById('receiptMeta').innerHTML = `
-      <div class="receipt-row"><span>No. Order:</span><span>${o.id}</span></div>
+      <div class="receipt-row"><span>No:</span><span>${o.id}</span></div>
       <div class="receipt-row"><span>Waktu:</span><span>${o.time}</span></div>
       <div class="receipt-row"><span>Tipe:</span><span>${o.type}</span></div>
       <div class="receipt-row"><span>Pelanggan:</span><span>${o.customer}</span></div>
     `;
     document.getElementById('receiptItems').innerHTML = o.items.map(i => `
-      <div class="receipt-row">
-        <span>${i.qty}x ${i.name}</span>
-        <span>${formatRp(i.price * i.qty)}</span>
+      <div>
+        <div class="receipt-row">
+          <span>${i.qty}x ${i.name}</span>
+          <span>${formatRp(i.price * i.qty)}</span>
+        </div>
+        ${i.note ? `<div class="receipt-note">* ${i.note}</div>` : ''}
       </div>
     `).join('');
     document.getElementById('receiptTotal').textContent = formatRp(o.total);
@@ -519,9 +636,24 @@
     document.getElementById('receiptModal').classList.remove('open');
   }
 
+  function sendReceiptWhatsApp() {
+    if (!currentReceiptOrder) return;
+    const text = encodeURIComponent(formatReceiptPlainText(currentReceiptOrder));
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+  }
+
+  function copyReceiptText() {
+    if (!currentReceiptOrder) return;
+    const plain = formatReceiptPlainText(currentReceiptOrder).replace(/\*/g, '').replace(/_/g, '');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(plain).then(() => alert('Teks struk disalin.'));
+    } else {
+      prompt('Salin teks struk:', plain);
+    }
+  }
+
   function renderMenuManager() {
-    const el = document.getElementById('menuManageList');
-    el.innerHTML = menuItems.map(m => `
+    document.getElementById('menuManageList').innerHTML = menuItems.map(m => `
       <div class="mgr-item">
         <div>
           <div style="font-weight:700; font-size:0.9rem;">${m.name}</div>
@@ -537,11 +669,11 @@
     const price = parseInt(document.getElementById('newMenuPrice').value, 10);
     const category = document.getElementById('newMenuCat').value;
     if (!name || isNaN(price) || price <= 0) {
-      alert('Isi nama menu dan harga dengan benar.');
+      alert('Masukkan nama menu dan harga yang valid.');
       return;
     }
     menuItems.push({ id: 'm' + Date.now(), name, price, category });
-    saveMenu();
+    persistAll();
     document.getElementById('newMenuName').value = '';
     document.getElementById('newMenuPrice').value = '';
     renderAll();
@@ -549,35 +681,13 @@
 
   function deleteMenuItem(id) {
     if (menuItems.length <= 1) {
-      alert('Minimal harus tersisa 1 menu.');
+      alert('Minimal harus ada 1 menu.');
       return;
     }
     menuItems = menuItems.filter(m => m.id !== id);
     delete cart[id];
-    saveMenu();
+    persistAll();
     renderAll();
-  }
-
-  function exportSyncData() {
-    const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ menuItems, orders }))));
-    navigator.clipboard?.writeText(payload);
-    prompt('Salin kode sinkronisasi berikut:', payload);
-  }
-
-  function importSyncData() {
-    const code = prompt('Tempel kode sinkronisasi dari perangkat lain:');
-    if (!code) return;
-    try {
-      const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-      if (Array.isArray(parsed.menuItems)) menuItems = parsed.menuItems;
-      if (Array.isArray(parsed.orders)) orders = parsed.orders;
-      saveMenu();
-      saveOrders();
-      renderAll();
-      alert('Data berhasil disinkronkan!');
-    } catch (e) {
-      alert('Kode sinkronisasi tidak valid.');
-    }
   }
 
   function renderAll() {
@@ -588,15 +698,19 @@
     renderMenuManager();
   }
 
-  // Register Service Worker for PWA / PWABuilder
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
-  loadData();
+  loadLocal();
+  updateSyncBadge();
   renderAll();
+  if (firebaseUrl) {
+    pullFromFirebase();
+    startPolling();
+  }
 </script>
 </body>
 </html>

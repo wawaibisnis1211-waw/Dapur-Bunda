@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dapur-kakoce-v4';
+const CACHE_NAME = 'dapur-kakoce-v4-rev';
 const ASSETS = [
   './',
   './index.html',
