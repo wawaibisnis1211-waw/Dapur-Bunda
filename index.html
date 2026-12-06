@@ -4,14 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#EA580C" />
-  <title>Dapur Kakoce v4</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Dapur Kakoce - Kasir & Dapur</title>
   <style>
     :root {
       --primary: #EA580C;
       --primary-dark: #C2410C;
+      --primary-soft: #FFF7ED;
       --bg: #F8FAFC;
       --card: #FFFFFF;
       --text: #0F172A;
@@ -20,209 +18,554 @@
       --success: #16A34A;
       --warning: #D97706;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 40;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 8px rgba(234,88,12,0.22);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.22);
     }
-    header h1 { font-size: 1.15rem; font-weight: 700; }
-    header small { font-size: 0.74rem; opacity: 0.92; display: block; }
-    .sync-pill {
-      background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 99px;
-      font-size: 0.72rem; font-weight: 700; cursor: pointer; border: none; color: #fff;
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
     }
+
+    header small {
+      font-size: 0.74rem;
+      opacity: 0.92;
+      display: block;
+    }
+
+    .sync-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .nav-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); background: #fff;
-      border-bottom: 1px solid var(--border); position: sticky; top: 58px; z-index: 35;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 58px;
+      z-index: 35;
     }
+
     .nav-tab {
-      padding: 12px 6px; text-align: center; font-weight: 600; font-size: 0.85rem;
-      color: var(--muted); border: none; background: none; border-bottom: 3px solid transparent; cursor: pointer;
+      padding: 12px 6px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
     }
-    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: #FFF7ED; }
-    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
-    .section { display: none; }
-    .section.active { display: block; }
 
-    .order-meta {
-      background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px;
-      border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-soft);
     }
-    .type-btn {
-      padding: 9px; border-radius: 8px; border: 1.5px solid var(--border);
-      background: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px;
     }
-    .type-btn.active { background: #FFF7ED; border-color: var(--primary); color: var(--primary); }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .customer-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
     .input-field {
-      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
-      font-size: 0.86rem; margin-top: 4px; background: #fff;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      background: #FFFFFF;
+      color: var(--text);
     }
 
-    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
-    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
     .cat-pill {
-      padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border);
-      background: #fff; font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 540px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+    .cat-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .menu-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .menu-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .menu-cat { font-size: 0.68rem; text-transform: uppercase; color: var(--primary); font-weight: 700; }
-    .menu-name { font-size: 0.92rem; font-weight: 700; margin: 4px 0; line-height: 1.25; }
-    .menu-price { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
-    .item-note-input {
-      width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px dashed #CBD5E1;
-      font-size: 0.78rem; margin-bottom: 8px; background: #F8FAFC;
+
+    .menu-cat {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: 0.03em;
     }
-    .qty-control { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+    .menu-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 3px 0;
+      line-height: 1.25;
+    }
+
+    .menu-price {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .service-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .service-btn {
+      padding: 6px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .service-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .card-note-input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px dashed #CBD5E1;
+      font-size: 0.78rem;
+      background: #F8FAFC;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     .btn-qty {
-      width: 30px; height: 30px; border-radius: 8px; border: none; font-weight: 700;
-      font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .btn-minus { background: #F1F5F9; color: var(--text); }
-    .btn-plus { background: var(--primary); color: #fff; }
-    .qty-val { font-weight: 700; font-size: 0.92rem; }
+
+    .btn-minus {
+      background: #F1F5F9;
+      color: var(--text);
+    }
+
+    .btn-plus {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .qty-val {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
 
     .cart-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); padding: 10px 16px; z-index: 45;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      z-index: 45;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
     }
-    .btn-checkout {
-      background: var(--primary); color: #fff; border: none; padding: 11px 16px;
-      border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
     }
-    .btn-checkout:disabled { background: #CBD5E1; cursor: not-allowed; }
+
+    .btn-primary:disabled {
+      background: #CBD5E1;
+      cursor: not-allowed;
+    }
 
     .order-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; margin-bottom: 12px; border-left: 5px solid var(--warning);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-left: 5px solid var(--warning);
     }
-    .order-card.done { border-left-color: var(--success); opacity: 0.88; }
-    .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
-    .badge-dine { background: #DBEAFE; color: #1D4ED8; }
-    .badge-take { background: #FCE7F3; color: #BE185D; }
-    .order-items { list-style: none; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); padding: 8px 0; margin: 8px 0; }
-    .order-items li { padding: 4px 0; font-size: 0.88rem; }
-    .order-item-top { display: flex; justify-content: space-between; }
-    .order-item-note { font-size: 0.76rem; color: var(--primary-dark); font-style: italic; margin-top: 2px; }
-    .order-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    .order-card.done {
+      border-left-color: var(--success);
+      opacity: 0.9;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .order-items {
+      list-style: none;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      padding: 8px 0;
+      margin: 8px 0;
+    }
+
+    .order-items li {
+      padding: 4px 0;
+      font-size: 0.88rem;
+    }
+
+    .order-line-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .order-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      margin-left: 4px;
+    }
+
+    .order-tag.takeaway {
+      background: #FDF2F8;
+      color: #BE185D;
+    }
+
+    .order-item-note {
+      font-size: 0.76rem;
+      color: var(--primary-dark);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .btn-sm {
-      flex: 1; padding: 8px; border-radius: 8px; border: none; font-weight: 600;
-      font-size: 0.8rem; cursor: pointer;
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
-    .btn-done { background: var(--success); color: #fff; }
-    .btn-receipt { background: #F1F5F9; color: var(--text); }
-    .btn-wa { background: #16A34A; color: #fff; }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-neutral {
+      background: #F1F5F9;
+      color: var(--text);
+    }
+
+    .btn-wa {
+      background: #15803D;
+      color: #FFFFFF;
+    }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 60;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 390px;
-      padding: 18px; max-height: 92vh; overflow-y: auto;
-    }
-    .receipt-paper {
-      font-family: "Courier New", Courier, monospace; font-size: 0.82rem;
-      background: #FAFAFA; border: 1px dashed #94A3B8; padding: 14px; border-radius: 8px;
-    }
-    .receipt-center { text-align: center; }
-    .receipt-line { border-top: 1px dashed #64748B; margin: 8px 0; }
-    .receipt-row { display: flex; justify-content: space-between; margin: 3px 0; }
-    .receipt-note { font-size: 0.74rem; color: #334155; padding-left: 10px; }
-    .modal-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
-    .mgr-form { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
-    .mgr-item {
-      background: #fff; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    .modal-backdrop.open {
+      display: flex;
     }
-    .btn-del { background: #FEE2E2; color: #DC2626; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 400px;
+      padding: 18px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .receipt-paper {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.82rem;
+      background: #FAFAFA;
+      border: 1px dashed #94A3B8;
+      padding: 14px;
+      border-radius: 8px;
+      color: #0F172A;
+    }
+
+    .receipt-center {
+      text-align: center;
+    }
+
+    .receipt-line {
+      border-top: 1px dashed #64748B;
+      margin: 8px 0;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 3px 0;
+    }
+
+    .receipt-note {
+      font-size: 0.74rem;
+      color: #334155;
+      padding-left: 8px;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mgr-form {
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .mgr-item {
+      background: #FFFFFF;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-del {
+      background: #FEE2E2;
+      color: #DC2626;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
 
     @media print {
-      body * { visibility: hidden; }
-      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; border: none; background: #fff; }
+      body * {
+        visibility: hidden;
+      }
+      #receiptPrintArea, #receiptPrintArea * {
+        visibility: visible;
+      }
+      #receiptPrintArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+        background: #FFFFFF;
+      }
     }
   </style>
 </head>
 <body>
 
-<header>
+<header id="appHeader">
   <div>
-    <h1>Dapur Kakoce v4</h1>
-    <small id="syncModeLabel">Kasir & Dapur • Mode Lokal</small>
+    <h1 id="appTitle">Dapur Kakoce</h1>
+    <small id="syncStatusText">Kasir & Dapur • Siap Pakai</small>
   </div>
-  <button class="sync-pill" onclick="openSyncModal()">Atur Sync</button>
+  <button type="button" class="sync-btn" id="btnOpenSync" onclick="openSyncModal()">Sync</button>
 </header>
 
-<nav class="nav-tabs">
-  <button class="nav-tab active" onclick="switchTab('kasir', this)">Kasir</button>
-  <button class="nav-tab" onclick="switchTab('dapur', this)">Dapur (<span id="pendingCount">0</span>)</button>
-  <button class="nav-tab" onclick="switchTab('menu', this)">Kelola Menu</button>
+<nav class="nav-tabs" id="navTabs">
+  <button type="button" class="nav-tab active" id="tabBtnKasir" onclick="switchTab('kasir', this)">Kasir</button>
+  <button type="button" class="nav-tab" id="tabBtnDapur" onclick="switchTab('dapur', this)">Dapur (<span id="pendingCount">0</span>)</button>
+  <button type="button" class="nav-tab" id="tabBtnMenu" onclick="switchTab('menu', this)">Kelola Menu</button>
 </nav>
 
-<div class="container">
-  <!-- TAB 1: KASIR -->
+<main class="container">
+  <!-- KASIR -->
   <section id="tab-kasir" class="section active">
-    <div class="order-meta">
-      <button type="button" class="type-btn active" id="btnDineIn" onclick="setOrderType('Dine-In')">🍽️ Dine-In</button>
-      <button type="button" class="type-btn" id="btnTakeAway" onclick="setOrderType('Take-Away')">🥡 Take-Away</button>
-      <div style="grid-column: span 2;">
-        <input type="text" id="customerInfo" class="input-field" placeholder="Nama Pelanggan / Meja (cth: Aki meja 3)" />
-      </div>
+    <div class="customer-box">
+      <input type="text" id="customerNameInput" class="input-field" placeholder="Nama Pelanggan / Nomor Meja (cth: Meja 3)" />
     </div>
-
     <div class="cat-bar" id="categoryBar"></div>
     <div class="menu-grid" id="menuGrid"></div>
   </section>
 
-  <!-- TAB 2: DAPUR -->
+  <!-- DAPUR -->
   <section id="tab-dapur" class="section">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="font-size:1rem;">Antrean Dapur</h3>
-      <button class="btn-receipt" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.78rem;" onclick="clearCompletedOrders()">Hapus Selesai</button>
+      <h2 style="font-size:1rem;">Antrean Dapur</h2>
+      <button type="button" class="btn-neutral" id="btnClearDone" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.78rem;" onclick="clearCompletedOrders()">Hapus Selesai</button>
     </div>
     <div id="kitchenList"></div>
   </section>
 
-  <!-- TAB 3: KELOLA MENU -->
+  <!-- KELOLA MENU -->
   <section id="tab-menu" class="section">
     <div class="mgr-form">
-      <h3 style="font-size:0.95rem; margin-bottom:8px;">Tambah Menu Baru</h3>
+      <h2 style="font-size:0.95rem; margin-bottom:8px;">Tambah Menu</h2>
       <input type="text" id="newMenuName" class="input-field" placeholder="Nama Menu" />
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
         <input type="number" id="newMenuPrice" class="input-field" placeholder="Harga (Rp)" />
-        <select id="newMenuCat" class="input-field">
+        <select id="newMenuCategory" class="input-field">
           <option value="Makanan">Makanan</option>
           <option value="Minuman">Minuman</option>
           <option value="Cemilan">Cemilan</option>
         </select>
       </div>
-      <button class="btn-checkout" style="width:100%; margin-top:10px;" onclick="addMenuItem()">+ Simpan Menu</button>
+      <button type="button" class="btn-primary" id="btnAddMenu" style="width:100%; margin-top:10px;" onclick="addMenuItem()">+ Simpan Menu</button>
     </div>
     <div id="menuManageList"></div>
   </section>
-</div>
+</main>
 
+<!-- CART BAR -->
 <div class="cart-bar" id="cartBar">
   <div>
-    <div style="font-size:0.75rem; color:var(--muted);" id="cartCountText">0 item dipilih</div>
-    <div style="font-size:1.05rem; font-weight:800; color:var(--primary);" id="cartTotalText">Rp 0</div>
+    <div style="font-size:0.75rem; color:var(--muted);" id="cartSummaryCount">0 item dipilih</div>
+    <div style="font-size:1.05rem; font-weight:800; color:var(--primary);" id="cartSummaryTotal">Rp 0</div>
   </div>
-  <button class="btn-checkout" id="btnSubmitOrder" disabled onclick="submitOrder()">Kirim & Struk</button>
+  <button type="button" class="btn-primary" id="btnCheckoutOrder" disabled onclick="submitOrder()">Proses & Struk</button>
 </div>
 
 <!-- MODAL STRUK -->
@@ -245,126 +588,131 @@
       <div class="receipt-line"></div>
       <div class="receipt-center" style="font-size:0.74rem;">Terima kasih!</div>
     </div>
-    <div class="modal-actions-grid">
-      <button class="btn-sm btn-done" onclick="window.print()">Cetak / PDF</button>
-      <button class="btn-sm btn-wa" onclick="sendReceiptWhatsApp()">Kirim WA</button>
-      <button class="btn-sm btn-receipt" onclick="copyReceiptText()">Salin Teks</button>
-      <button class="btn-sm btn-receipt" onclick="closeReceiptModal()">Tutup</button>
+    <div class="modal-grid">
+      <button type="button" class="btn-sm btn-success" id="btnPrintReceipt" onclick="window.print()">Cetak Browser</button>
+      <button type="button" class="btn-sm btn-neutral" id="btnSavePdfReceipt" onclick="window.print()">Simpan Jadi PDF</button>
+      <button type="button" class="btn-sm btn-wa" id="btnWaReceipt" onclick="sendReceiptWhatsApp()">Kirim ke WhatsApp</button>
+      <button type="button" class="btn-sm btn-neutral" id="btnCopyReceipt" onclick="copyReceiptText()">Salin Teks</button>
     </div>
+    <button type="button" class="btn-sm btn-neutral" id="btnCloseReceipt" style="width:100%; margin-top:8px;" onclick="closeReceiptModal()">Tutup</button>
   </div>
 </div>
 
-<!-- MODAL SINKRONISASI FIREBASE / LOKAL -->
+<!-- MODAL SINKRONISASI -->
 <div class="modal-backdrop" id="syncModal">
   <div class="modal-box">
-    <h3 style="font-size:1rem; margin-bottom:6px;">Sinkronisasi Antarperangkat</h3>
+    <h2 style="font-size:1rem; margin-bottom:6px;">Sinkronisasi Lintas Perangkat</h2>
     <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
-      Gunakan Firebase Realtime Database URL agar Kasir & Koki sinkron real-time lintas HP, atau tetap gunakan penyimpanan lokal.
+      Masukkan URL Firebase Realtime Database untuk sinkronisasi real-time antarperangkat, atau biarkan kosong untuk mode lokal + BroadcastChannel.
     </p>
-    <label style="font-size:0.78rem; font-weight:600;">Firebase Realtime DB URL (opsional)</label>
-    <input type="text" id="firebaseUrlInput" class="input-field" placeholder="https://projek-anda-default-rtdb.firebaseio.com" />
-    <div class="modal-actions-grid">
-      <button class="btn-sm btn-done" onclick="saveFirebaseConfig()">Simpan & Hubungkan</button>
-      <button class="btn-sm btn-receipt" onclick="closeSyncModal()">Tutup</button>
+    <input type="text" id="firebaseDbUrlInput" class="input-field" placeholder="https://nama-project-default-rtdb.firebaseio.com" />
+    <div class="modal-grid">
+      <button type="button" class="btn-sm btn-success" id="btnSaveSync" onclick="saveSyncConfig()">Simpan</button>
+      <button type="button" class="btn-sm btn-neutral" id="btnCloseSync" onclick="closeSyncModal()">Tutup</button>
     </div>
   </div>
 </div>
 
 <script>
   const DEFAULT_MENU = [
-    { id: 'm1', name: 'Nasi Goreng Kakoce Spesial', price: 22000, category: 'Makanan' },
-    { id: 'm2', name: 'Ayam Geprek Sambal Korek', price: 18000, category: 'Makanan' },
-    { id: 'm3', name: 'Mie Goreng Jawa Komplit', price: 20000, category: 'Makanan' },
-    { id: 'm4', name: 'Soto Ayam Lamongan', price: 17000, category: 'Makanan' },
-    { id: 'm5', name: 'Es Teh Manis Jumbo', price: 5000, category: 'Minuman' },
-    { id: 'm6', name: 'Es Jeruk Peras Segar', price: 7000, category: 'Minuman' },
-    { id: 'm7', name: 'Kopi Susu Gula Aren', price: 12000, category: 'Minuman' },
-    { id: 'm8', name: 'Tahu Crispy Lada Garam', price: 12000, category: 'Cemilan' }
+    { id: 'menu-1', name: 'Nasi Goreng Kakoce Spesial', price: 22000, category: 'Makanan' },
+    { id: 'menu-2', name: 'Ayam Geprek Sambal Korek', price: 18000, category: 'Makanan' },
+    { id: 'menu-3', name: 'Mie Goreng Jawa Komplit', price: 20000, category: 'Makanan' },
+    { id: 'menu-4', name: 'Soto Ayam Lamongan', price: 17000, category: 'Makanan' },
+    { id: 'menu-5', name: 'Es Teh Manis Jumbo', price: 5000, category: 'Minuman' },
+    { id: 'menu-6', name: 'Es Jeruk Peras Segar', price: 7000, category: 'Minuman' },
+    { id: 'menu-7', name: 'Kopi Susu Gula Aren', price: 12000, category: 'Minuman' },
+    { id: 'menu-8', name: 'Tahu Crispy Lada Garam', price: 12000, category: 'Cemilan' }
   ];
 
-  const STORAGE_MENU = 'dk_v4_rev_menu';
-  const STORAGE_ORDERS = 'dk_v4_rev_orders';
-  const STORAGE_FB_URL = 'dk_v4_rev_fb_url';
-  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dapur_kakoce_v4_rev_sync') : null;
+  const KEY_MENU = 'dapur_kakoce_single_menu_v1';
+  const KEY_ORDERS = 'dapur_kakoce_single_orders_v1';
+  const KEY_FB_URL = 'dapur_kakoce_single_fb_url_v1';
 
-  let menuItems = [];
-  let orders = [];
-  let cart = {}; // { [id]: { qty: number, note: string } }
-  let orderType = 'Dine-In';
-  let activeCategory = 'Semua';
-  let currentReceiptOrder = null;
-  let firebaseUrl = localStorage.getItem(STORAGE_FB_URL) || '';
-  let pollTimer = null;
+  const broadcast = ('BroadcastChannel' in window)
+    ? new BroadcastChannel('dapur_kakoce_single_channel')
+    : null;
 
-  function loadLocal() {
+  let menuList = [];
+  let orderList = [];
+  let cartMap = {}; // { [id]: { qty: number, note: string, service: 'Dine In' | 'Take Away' } }
+  let selectedCategory = 'Semua';
+  let activeReceipt = null;
+  let fbUrl = localStorage.getItem(KEY_FB_URL) || '';
+  let syncInterval = null;
+
+  function formatRupiah(amount) {
+    return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+  }
+
+  function loadState() {
     try {
-      const m = JSON.parse(localStorage.getItem(STORAGE_MENU));
-      menuItems = (Array.isArray(m) && m.length > 0) ? m : [...DEFAULT_MENU];
-    } catch {
-      menuItems = [...DEFAULT_MENU];
+      const savedMenu = JSON.parse(localStorage.getItem(KEY_MENU));
+      menuList = (Array.isArray(savedMenu) && savedMenu.length > 0) ? savedMenu : [...DEFAULT_MENU];
+    } catch (_) {
+      menuList = [...DEFAULT_MENU];
     }
+
     try {
-      const o = JSON.parse(localStorage.getItem(STORAGE_ORDERS));
-      orders = Array.isArray(o) ? o : [];
-    } catch {
-      orders = [];
+      const savedOrders = JSON.parse(localStorage.getItem(KEY_ORDERS));
+      orderList = Array.isArray(savedOrders) ? savedOrders : [];
+    } catch (_) {
+      orderList = [];
     }
   }
 
-  function saveLocal() {
-    localStorage.setItem(STORAGE_MENU, JSON.stringify(menuItems));
-    localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
-    if (channel) channel.postMessage({ type: 'UPDATE' });
+  function saveLocalState() {
+    localStorage.setItem(KEY_MENU, JSON.stringify(menuList));
+    localStorage.setItem(KEY_ORDERS, JSON.stringify(orderList));
+    if (broadcast) {
+      broadcast.postMessage({ type: 'STATE_UPDATED', ts: Date.now() });
+    }
   }
 
-  async function syncToFirebase() {
-    if (!firebaseUrl) return;
-    const base = firebaseUrl.replace(/\/+$/, '');
+  async function pushToFirebase() {
+    if (!fbUrl) return;
+    const cleanUrl = fbUrl.replace(/\/+$/, '');
     try {
-      await fetch(`${base}/dapur_kakoce_v4.json`, {
+      await fetch(`${cleanUrl}/dapur_kakoce_data.json`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ menuItems, orders, updatedAt: Date.now() })
+        body: JSON.stringify({ menuList, orderList, updatedAt: Date.now() })
       });
-    } catch (e) {
-      // Fallback silent to local
-    }
+    } catch (_) {}
   }
 
   async function pullFromFirebase() {
-    if (!firebaseUrl) return;
-    const base = firebaseUrl.replace(/\/+$/, '');
+    if (!fbUrl) return;
+    const cleanUrl = fbUrl.replace(/\/+$/, '');
     try {
-      const res = await fetch(`${base}/dapur_kakoce_v4.json`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && Array.isArray(data.menuItems) && data.menuItems.length > 0) {
-        menuItems = data.menuItems;
+      const resp = await fetch(`${cleanUrl}/dapur_kakoce_data.json`);
+      if (!resp.ok) return;
+      const remote = await resp.json();
+      if (remote && Array.isArray(remote.menuList) && remote.menuList.length > 0) {
+        menuList = remote.menuList;
       }
-      if (data && Array.isArray(data.orders)) {
-        orders = data.orders;
+      if (remote && Array.isArray(remote.orderList)) {
+        orderList = remote.orderList;
       }
-      saveLocal();
+      saveLocalState();
       renderAll();
-    } catch (e) {
-      // Keep local data
-    }
+    } catch (_) {}
   }
 
-  function persistAll() {
-    saveLocal();
-    syncToFirebase();
+  function commitChanges() {
+    saveLocalState();
+    pushToFirebase();
   }
 
-  function updateSyncBadge() {
-    const el = document.getElementById('syncModeLabel');
-    el.textContent = firebaseUrl
-      ? 'Kasir & Dapur • Firebase Real-Time'
+  function updateSyncIndicator() {
+    const label = document.getElementById('syncStatusText');
+    label.textContent = fbUrl
+      ? 'Kasir & Dapur • Sinkron Firebase'
       : 'Kasir & Dapur • Lokal + Broadcast';
   }
 
   function openSyncModal() {
-    document.getElementById('firebaseUrlInput').value = firebaseUrl;
+    document.getElementById('firebaseDbUrlInput').value = fbUrl;
     document.getElementById('syncModal').classList.add('open');
   }
 
@@ -372,89 +720,120 @@
     document.getElementById('syncModal').classList.remove('open');
   }
 
-  function saveFirebaseConfig() {
-    firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
-    localStorage.setItem(STORAGE_FB_URL, firebaseUrl);
-    updateSyncBadge();
+  function saveSyncConfig() {
+    fbUrl = document.getElementById('firebaseDbUrlInput').value.trim();
+    localStorage.setItem(KEY_FB_URL, fbUrl);
+    updateSyncIndicator();
     closeSyncModal();
-    if (firebaseUrl) {
+    if (syncInterval) {
+      clearInterval(syncInterval);
+      syncInterval = null;
+    }
+    if (fbUrl) {
       pullFromFirebase();
-      startPolling();
-    } else if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
+      syncInterval = setInterval(pullFromFirebase, 4000);
     }
   }
 
-  function startPolling() {
-    if (pollTimer) clearInterval(pollTimer);
-    if (firebaseUrl) {
-      pollTimer = setInterval(pullFromFirebase, 4000);
-    }
-  }
-
-  if (channel) {
-    channel.onmessage = () => {
-      loadLocal();
+  if (broadcast) {
+    broadcast.onmessage = () => {
+      loadState();
       renderAll();
     };
   }
+
   window.addEventListener('storage', () => {
-    loadLocal();
+    loadState();
     renderAll();
   });
 
-  function formatRp(num) {
-    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+  function switchTab(tabName, btnEl) {
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.getElementById('cartBar').style.display = (tabName === 'kasir') ? 'flex' : 'none';
   }
 
-  function switchTab(tab, el) {
-    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('tab-' + tab).classList.add('active');
-    document.getElementById('cartBar').style.display = (tab === 'kasir') ? 'flex' : 'none';
-  }
-
-  function setOrderType(type) {
-    orderType = type;
-    document.getElementById('btnDineIn').classList.toggle('active', type === 'Dine-In');
-    document.getElementById('btnTakeAway').classList.toggle('active', type === 'Take-Away');
+  function ensureCartEntry(itemId, category) {
+    if (!cartMap[itemId]) {
+      cartMap[itemId] = {
+        qty: 0,
+        note: '',
+        service: category === 'Makanan' ? 'Dine In' : 'Dine In'
+      };
+    }
+    return cartMap[itemId];
   }
 
   function renderCategories() {
-    const cats = ['Semua', ...new Set(menuItems.map(m => m.category))];
-    document.getElementById('categoryBar').innerHTML = cats.map(c =>
-      `<button class="cat-pill ${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
-    ).join('');
+    const categories = ['Semua', ...new Set(menuList.map(m => m.category))];
+    document.getElementById('categoryBar').innerHTML = categories.map(cat => `
+      <button type="button" class="cat-pill ${cat === selectedCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</button>
+    `).join('');
   }
 
   function selectCategory(cat) {
-    activeCategory = cat;
+    selectedCategory = cat;
     renderCategories();
     renderMenuGrid();
   }
 
+  function setItemService(itemId, category, serviceType) {
+    const entry = ensureCartEntry(itemId, category);
+    entry.service = serviceType;
+    renderMenuGrid();
+  }
+
+  function setItemNote(itemId, category, noteText) {
+    const entry = ensureCartEntry(itemId, category);
+    entry.note = noteText;
+  }
+
+  function changeItemQty(itemId, category, delta) {
+    const entry = ensureCartEntry(itemId, category);
+    const nextQty = entry.qty + delta;
+    if (nextQty <= 0) {
+      entry.qty = 0;
+    } else {
+      entry.qty = nextQty;
+    }
+    renderMenuGrid();
+    renderCartBar();
+  }
+
   function renderMenuGrid() {
     const grid = document.getElementById('menuGrid');
-    const filtered = activeCategory === 'Semua' ? menuItems : menuItems.filter(m => m.category === activeCategory);
-    grid.innerHTML = filtered.map(item => {
-      const entry = cart[item.id] || { qty: 0, note: '' };
+    const items = selectedCategory === 'Semua'
+      ? menuList
+      : menuList.filter(m => m.category === selectedCategory);
+
+    grid.innerHTML = items.map(item => {
+      const entry = ensureCartEntry(item.id, item.category);
+      const isFood = item.category === 'Makanan';
       const safeNote = (entry.note || '').replace(/"/g, '&quot;');
+
+      const serviceHtml = isFood ? `
+        <div class="service-toggle">
+          <button type="button" class="service-btn ${entry.service === 'Dine In' ? 'active' : ''}" onclick="setItemService('${item.id}', '${item.category}', 'Dine In')">Dine In</button>
+          <button type="button" class="service-btn ${entry.service === 'Take Away' ? 'active' : ''}" onclick="setItemService('${item.id}', '${item.category}', 'Take Away')">Take Away</button>
+        </div>
+      ` : '';
+
       return `
-        <div class="menu-card">
+        <div class="menu-card" id="card-${item.id}">
           <div>
             <div class="menu-cat">${item.category}</div>
             <div class="menu-name">${item.name}</div>
-            <div class="menu-price">${formatRp(item.price)}</div>
+            <div class="menu-price">${formatRupiah(item.price)}</div>
+            ${serviceHtml}
           </div>
-          <div>
-            <input type="text" class="item-note-input" placeholder="Catatan item (cth: pedas, es dikit)"
-              value="${safeNote}" oninput="setItemNote('${item.id}', this.value)" />
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <input type="text" class="card-note-input" placeholder="Catatan item..." value="${safeNote}" oninput="setItemNote('${item.id}', '${item.category}', this.value)" />
             <div class="qty-control">
-              <button class="btn-qty btn-minus" onclick="updateCart('${item.id}', -1)">-</button>
+              <button type="button" class="btn-qty btn-minus" onclick="changeItemQty('${item.id}', '${item.category}', -1)">-</button>
               <span class="qty-val">${entry.qty}</span>
-              <button class="btn-qty btn-plus" onclick="updateCart('${item.id}', 1)">+</button>
+              <button type="button" class="btn-qty btn-plus" onclick="changeItemQty('${item.id}', '${item.category}', 1)">+</button>
             </div>
           </div>
         </div>
@@ -462,173 +841,172 @@
     }).join('');
   }
 
-  function setItemNote(id, val) {
-    if (!cart[id]) cart[id] = { qty: 0, note: '' };
-    cart[id].note = val;
-  }
-
-  function updateCart(id, delta) {
-    if (!cart[id]) cart[id] = { qty: 0, note: '' };
-    const nextQty = cart[id].qty + delta;
-    if (nextQty <= 0) {
-      delete cart[id];
-    } else {
-      cart[id].qty = nextQty;
-    }
-    renderMenuGrid();
-    updateCartBar();
-  }
-
-  function updateCartBar() {
-    let totalItems = 0;
+  function renderCartBar() {
+    let totalQty = 0;
     let totalPrice = 0;
-    for (const [id, entry] of Object.entries(cart)) {
-      const item = menuItems.find(m => m.id === id);
-      if (item && entry.qty > 0) {
-        totalItems += entry.qty;
+
+    for (const item of menuList) {
+      const entry = cartMap[item.id];
+      if (entry && entry.qty > 0) {
+        totalQty += entry.qty;
         totalPrice += item.price * entry.qty;
       }
     }
-    document.getElementById('cartCountText').textContent = `${totalItems} item dipilih`;
-    document.getElementById('cartTotalText').textContent = formatRp(totalPrice);
-    document.getElementById('btnSubmitOrder').disabled = totalItems === 0;
+
+    document.getElementById('cartSummaryCount').textContent = `${totalQty} item dipilih`;
+    document.getElementById('cartSummaryTotal').textContent = formatRupiah(totalPrice);
+    document.getElementById('btnCheckoutOrder').disabled = totalQty === 0;
   }
 
   function submitOrder() {
-    const items = [];
-    let total = 0;
-    for (const [id, entry] of Object.entries(cart)) {
-      const m = menuItems.find(x => x.id === id);
-      if (m && entry.qty > 0) {
-        items.push({
-          name: m.name,
-          price: m.price,
+    const selectedItems = [];
+    let totalAmount = 0;
+
+    for (const item of menuList) {
+      const entry = cartMap[item.id];
+      if (entry && entry.qty > 0) {
+        selectedItems.push({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          price: item.price,
           qty: entry.qty,
+          service: item.category === 'Makanan' ? entry.service : '',
           note: (entry.note || '').trim()
         });
-        total += m.price * entry.qty;
+        totalAmount += item.price * entry.qty;
       }
     }
-    if (items.length === 0) return;
 
-    const cust = document.getElementById('customerInfo').value.trim();
-    const newOrder = {
-      id: 'ORD-' + Date.now().toString().slice(-5),
+    if (selectedItems.length === 0) return;
+
+    const customer = document.getElementById('customerNameInput').value.trim() || 'Pelanggan';
+    const orderObj = {
+      id: 'DK-' + Date.now().toString().slice(-5),
       time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-      type: orderType,
-      customer: cust || (orderType === 'Dine-In' ? 'Meja Umum' : 'Take-Away'),
-      items,
-      total,
+      customer,
+      items: selectedItems,
+      total: totalAmount,
       status: 'pending'
     };
 
-    orders.unshift(newOrder);
-    cart = {};
-    document.getElementById('customerInfo').value = '';
-    persistAll();
+    orderList.unshift(orderObj);
+    cartMap = {};
+    document.getElementById('customerNameInput').value = '';
+    commitChanges();
     renderAll();
-    showReceipt(newOrder);
+    openReceiptModal(orderObj);
   }
 
   function renderKitchen() {
-    const list = document.getElementById('kitchenList');
-    const pending = orders.filter(o => o.status === 'pending').length;
-    document.getElementById('pendingCount').textContent = pending;
+    const pendingCount = orderList.filter(o => o.status === 'pending').length;
+    document.getElementById('pendingCount').textContent = pendingCount;
 
-    if (orders.length === 0) {
-      list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:32px 12px;">Belum ada pesanan di antrean dapur.</div>`;
+    const container = document.getElementById('kitchenList');
+    if (orderList.length === 0) {
+      container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:32px 12px;">Belum ada pesanan di antrean dapur.</div>`;
       return;
     }
 
-    list.innerHTML = orders.map(o => `
-      <div class="order-card ${o.status === 'done' ? 'done' : ''}">
+    container.innerHTML = orderList.map(order => `
+      <div class="order-card ${order.status === 'done' ? 'done' : ''}" id="order-${order.id}">
         <div class="order-header">
           <div>
-            <strong>#${o.id} — ${o.customer}</strong>
-            <div style="font-size:0.75rem; color:var(--muted);">Pukul ${o.time}</div>
+            <strong>#${order.id} — ${order.customer}</strong>
+            <div style="font-size:0.75rem; color:var(--muted);">Pukul ${order.time}</div>
           </div>
-          <span class="badge ${o.type === 'Dine-In' ? 'badge-dine' : 'badge-take'}">${o.type}</span>
+          <span style="font-size:0.74rem; font-weight:700; color:${order.status === 'done' ? 'var(--success)' : 'var(--warning)'};">
+            ${order.status === 'done' ? 'Selesai' : 'Diproses'}
+          </span>
         </div>
         <ul class="order-items">
-          ${o.items.map(i => `
-            <li>
-              <div class="order-item-top">
-                <span><strong>${i.qty}x</strong> ${i.name}</span>
-                <span>${formatRp(i.price * i.qty)}</span>
-              </div>
-              ${i.note ? `<div class="order-item-note">Catatan: ${i.note}</div>` : ''}
-            </li>
-          `).join('')}
+          ${order.items.map(it => {
+            const badge = it.service
+              ? `<span class="order-tag ${it.service === 'Take Away' ? 'takeaway' : ''}">${it.service}</span>`
+              : '';
+            return `
+              <li>
+                <div class="order-line-top">
+                  <span><strong>${it.qty}x</strong> ${it.name}${badge}</span>
+                  <span>${formatRupiah(it.price * it.qty)}</span>
+                </div>
+                ${it.note ? `<div class="order-item-note">Catatan: ${it.note}</div>` : ''}
+              </li>
+            `;
+          }).join('')}
         </ul>
         <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;">
           <span>Total</span>
-          <span>${formatRp(o.total)}</span>
+          <span>${formatRupiah(order.total)}</span>
         </div>
         <div class="order-actions">
-          ${o.status === 'pending'
-            ? `<button class="btn-sm btn-done" onclick="markOrderDone('${o.id}')">Selesai</button>`
-            : `<button class="btn-sm btn-receipt" disabled>Selesai</button>`}
-          <button class="btn-sm btn-receipt" onclick="showReceiptById('${o.id}')">Struk</button>
+          ${order.status === 'pending'
+            ? `<button type="button" class="btn-sm btn-success" onclick="completeOrder('${order.id}')">Selesai</button>`
+            : `<button type="button" class="btn-sm btn-neutral" disabled>Selesai</button>`}
+          <button type="button" class="btn-sm btn-neutral" onclick="openReceiptById('${order.id}')">Lihat Struk</button>
         </div>
       </div>
     `).join('');
   }
 
-  function markOrderDone(id) {
-    const o = orders.find(x => x.id === id);
-    if (o) {
-      o.status = 'done';
-      persistAll();
+  function completeOrder(orderId) {
+    const target = orderList.find(o => o.id === orderId);
+    if (target) {
+      target.status = 'done';
+      commitChanges();
       renderKitchen();
     }
   }
 
   function clearCompletedOrders() {
-    orders = orders.filter(o => o.status !== 'done');
-    persistAll();
+    orderList = orderList.filter(o => o.status !== 'done');
+    commitChanges();
     renderKitchen();
   }
 
-  function showReceiptById(id) {
-    const o = orders.find(x => x.id === id);
-    if (o) showReceipt(o);
+  function openReceiptById(orderId) {
+    const target = orderList.find(o => o.id === orderId);
+    if (target) openReceiptModal(target);
   }
 
-  function formatReceiptPlainText(o) {
+  function buildReceiptPlainText(order) {
     const lines = [
       '*DAPUR KAKOCE*',
-      `No: ${o.id} | ${o.time}`,
-      `Tipe: ${o.type} (${o.customer})`,
-      '------------------------------'
+      `No: ${order.id} | ${order.time}`,
+      `Pelanggan: ${order.customer}`,
+      '----------------------------'
     ];
-    o.items.forEach(i => {
-      lines.push(`${i.qty}x ${i.name} - ${formatRp(i.price * i.qty)}`);
-      if (i.note) lines.push(`  _Catatan: ${i.note}_`);
+    order.items.forEach(it => {
+      const svc = it.service ? ` [${it.service}]` : '';
+      lines.push(`${it.qty}x ${it.name}${svc} - ${formatRupiah(it.price * it.qty)}`);
+      if (it.note) lines.push(`  Catatan: ${it.note}`);
     });
-    lines.push('------------------------------');
-    lines.push(`*TOTAL: ${formatRp(o.total)}*`);
+    lines.push('----------------------------');
+    lines.push(`*TOTAL: ${formatRupiah(order.total)}*`);
     return lines.join('
 ');
   }
 
-  function showReceipt(o) {
-    currentReceiptOrder = o;
+  function openReceiptModal(order) {
+    activeReceipt = order;
     document.getElementById('receiptMeta').innerHTML = `
-      <div class="receipt-row"><span>No:</span><span>${o.id}</span></div>
-      <div class="receipt-row"><span>Waktu:</span><span>${o.time}</span></div>
-      <div class="receipt-row"><span>Tipe:</span><span>${o.type}</span></div>
-      <div class="receipt-row"><span>Pelanggan:</span><span>${o.customer}</span></div>
+      <div class="receipt-row"><span>No. Order:</span><span>${order.id}</span></div>
+      <div class="receipt-row"><span>Waktu:</span><span>${order.time}</span></div>
+      <div class="receipt-row"><span>Pelanggan:</span><span>${order.customer}</span></div>
     `;
-    document.getElementById('receiptItems').innerHTML = o.items.map(i => `
-      <div>
-        <div class="receipt-row">
-          <span>${i.qty}x ${i.name}</span>
-          <span>${formatRp(i.price * i.qty)}</span>
+    document.getElementById('receiptItems').innerHTML = order.items.map(it => {
+      const svc = it.service ? ` (${it.service})` : '';
+      return `
+        <div>
+          <div class="receipt-row">
+            <span>${it.qty}x ${it.name}${svc}</span>
+            <span>${formatRupiah(it.price * it.qty)}</span>
+          </div>
+          ${it.note ? `<div class="receipt-note">* ${it.note}</div>` : ''}
         </div>
-        ${i.note ? `<div class="receipt-note">* ${i.note}</div>` : ''}
-      </div>
-    `).join('');
-    document.getElementById('receiptTotal').textContent = formatRp(o.total);
+      `;
+    }).join('');
+    document.getElementById('receiptTotal').textContent = formatRupiah(order.total);
     document.getElementById('receiptModal').classList.add('open');
   }
 
@@ -637,29 +1015,29 @@
   }
 
   function sendReceiptWhatsApp() {
-    if (!currentReceiptOrder) return;
-    const text = encodeURIComponent(formatReceiptPlainText(currentReceiptOrder));
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+    if (!activeReceipt) return;
+    const encoded = encodeURIComponent(buildReceiptPlainText(activeReceipt));
+    window.open(`https://wa.me/?text=${encoded}`, '_blank');
   }
 
   function copyReceiptText() {
-    if (!currentReceiptOrder) return;
-    const plain = formatReceiptPlainText(currentReceiptOrder).replace(/\*/g, '').replace(/_/g, '');
+    if (!activeReceipt) return;
+    const text = buildReceiptPlainText(activeReceipt).replace(/\*/g, '');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(plain).then(() => alert('Teks struk disalin.'));
+      navigator.clipboard.writeText(text).then(() => alert('Teks struk berhasil disalin.'));
     } else {
-      prompt('Salin teks struk:', plain);
+      prompt('Salin teks struk:', text);
     }
   }
 
   function renderMenuManager() {
-    document.getElementById('menuManageList').innerHTML = menuItems.map(m => `
+    document.getElementById('menuManageList').innerHTML = menuList.map(item => `
       <div class="mgr-item">
         <div>
-          <div style="font-weight:700; font-size:0.9rem;">${m.name}</div>
-          <div style="font-size:0.78rem; color:var(--muted);">${m.category} • ${formatRp(m.price)}</div>
+          <div style="font-weight:700; font-size:0.9rem;">${item.name}</div>
+          <div style="font-size:0.78rem; color:var(--muted);">${item.category} • ${formatRupiah(item.price)}</div>
         </div>
-        <button class="btn-del" onclick="deleteMenuItem('${m.id}')">Hapus</button>
+        <button type="button" class="btn-del" onclick="removeMenuItem('${item.id}')">Hapus</button>
       </div>
     `).join('');
   }
@@ -667,49 +1045,99 @@
   function addMenuItem() {
     const name = document.getElementById('newMenuName').value.trim();
     const price = parseInt(document.getElementById('newMenuPrice').value, 10);
-    const category = document.getElementById('newMenuCat').value;
+    const category = document.getElementById('newMenuCategory').value;
+
     if (!name || isNaN(price) || price <= 0) {
-      alert('Masukkan nama menu dan harga yang valid.');
+      alert('Isi nama menu dan harga dengan benar.');
       return;
     }
-    menuItems.push({ id: 'm' + Date.now(), name, price, category });
-    persistAll();
+
+    menuList.push({
+      id: 'menu-' + Date.now(),
+      name,
+      price,
+      category
+    });
+
     document.getElementById('newMenuName').value = '';
     document.getElementById('newMenuPrice').value = '';
+    commitChanges();
     renderAll();
   }
 
-  function deleteMenuItem(id) {
-    if (menuItems.length <= 1) {
-      alert('Minimal harus ada 1 menu.');
+  function removeMenuItem(itemId) {
+    if (menuList.length <= 1) {
+      alert('Minimal harus tersisa 1 menu.');
       return;
     }
-    menuItems = menuItems.filter(m => m.id !== id);
-    delete cart[id];
-    persistAll();
+    menuList = menuList.filter(m => m.id !== itemId);
+    delete cartMap[itemId];
+    commitChanges();
     renderAll();
+  }
+
+  function setupSafePwa() {
+    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+      return;
+    }
+
+    try {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#EA580C"/><circle cx="96" cy="96" r="64" fill="#FFFFFF"/><text x="96" y="114" font-family="sans-serif" font-size="52" font-weight="bold" text-anchor="middle" fill="#EA580C">DK</text></svg>`;
+      const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+      const manifestObj = {
+        name: 'Dapur Kakoce',
+        short_name: 'Dapur Kakoce',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#FFF7ED',
+        theme_color: '#EA580C',
+        icons: [
+          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const linkEl = document.createElement('link');
+      linkEl.rel = 'manifest';
+      linkEl.href = manifestUrl;
+      document.head.appendChild(linkEl);
+
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          self.addEventListener('install', (e) => { self.skipWaiting(); });
+          self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method === 'GET') {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            }
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    } catch (_) {}
   }
 
   function renderAll() {
     renderCategories();
     renderMenuGrid();
-    updateCartBar();
+    renderCartBar();
     renderKitchen();
     renderMenuManager();
   }
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-
-  loadLocal();
-  updateSyncBadge();
+  loadState();
+  updateSyncIndicator();
   renderAll();
-  if (firebaseUrl) {
+  setupSafePwa();
+
+  if (fbUrl) {
     pullFromFirebase();
-    startPolling();
+    syncInterval = setInterval(pullFromFirebase, 4000);
   }
 </script>
 </body>
